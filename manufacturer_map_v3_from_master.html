@@ -8091,7 +8091,7 @@ function buildA(){
  }
  document.getElementById('wo-a-dims').innerHTML=dh;
  document.getElementById('wo-a-hint').textContent=hint;
- ['X','Y','Z','D','L'].forEach(function(k){var el=document.getElementById('wo-'+k);if(el)el.oninput=function(){aDim[k]=parseFloat(el.value)||0;clearTimeout(window._woDimTimer);window._woDimTimer=setTimeout(evalA,250);};});
+ ['X','Y','Z','D','L'].forEach(function(k){var el=document.getElementById('wo-'+k);if(el){el.oninput=function(){aDim[k]=_woNum(el.value);clearTimeout(window._woDimTimer);window._woDimTimer=setTimeout(evalA,250);};el.onblur=function(){var h=_woHalf(el.value);if(h!==el.value)el.value=h;};}});
  evalA();
 }
 /* ③材料適合注記・④公差→設備精度tier変換 (2026-06-10) */
@@ -8139,6 +8139,9 @@ function _aComp(oin){
  return _aCompByOin[String(oin).replace(/\.0+$/,'')]||null;
 }
 function _aNum(x){var n=parseFloat(x);return (isFinite(n)&&n>0)?n:0;}
+/* BUGFIX 2026-12-18: 寸法・公差欄の全角数字を半角化してから数値化 */
+function _woHalf(v){return String(v==null?'':v).replace(/[０-９．－]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[，,、\s　]/g,'').replace(/[ー−‐]/g,'-');}
+function _woNum(v){var n=parseFloat(_woHalf(v));return isFinite(n)?n:0;}
 function _aDevs(oin,fam){
  var E=(typeof EQUIP_DEV_BY_OIN!=='undefined'&&EQUIP_DEV_BY_OIN)?EQUIP_DEV_BY_OIN:null;
  if(!E)return null;
@@ -8379,7 +8382,7 @@ function renderAPrecFilter(){
   btn.onclick=function(){aPrecFilter=btn.getAttribute('data-apf');aTol=0;evalA();};
  });
  var ti=el.querySelector('#wo-a-tol');
- if(ti)ti.oninput=function(){aTol=parseFloat(ti.value)||0;aPrecFilter=_aTolFilter(aTol);evalA();};
+ if(ti){ti.oninput=function(){aTol=_woNum(ti.value);aPrecFilter=_aTolFilter(aTol);evalA();};ti.onblur=function(){var h=_woHalf(ti.value);if(h!==ti.value)ti.value=h;};}
 }
 function kmOf(oin){
  try{
