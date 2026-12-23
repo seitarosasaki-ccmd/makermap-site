@@ -1285,7 +1285,7 @@ const _sb=window.supabase?supabase.createClient(_SB_URL,_SB_KEY):null;
     <button class="btn-hdr" id="btn-quake" onclick="toggleQuakeMode()" title="最新地震情報をマップに表示（P2P地震情報 60秒更新）" style="border-color:rgba(220,50,50,.45);color:#ef4444">🔴 地震情報</button>
     <button class="btn-hdr" id="btn-mymaker" onclick="mmOpen()" title="自社の取引先CSVを読み込み、地図を取引先だけに絞る（端末内処理）" style="border-color:rgba(45,212,170,.5);color:#2dd4aa">🏭 自社取引先</button>
     <button class="btn-hdr" id="btn-kakoiki" onclick="kakoOpen()" title="選択中メーカーの設備加工域を系統別に縦横プロット" style="border-color:rgba(93,202,165,.5);color:#5dcaa5">⚙ 加工域マップ</button>
-    <button class="btn-hdr selector-btn" id="btn-selector" onclick="var p=document.getElementById('wo-panel');var v=(p.style.display==='none'||!p.style.display);p.style.display=(v?'block':'none');if(v&&typeof map!=='undefined'&&map.invalidateSize){setTimeout(function(){map.invalidateSize();},60);}if(typeof applyFilters==='function')applyFilters();" title="ワーク起点でメーカー選定"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" style="flex-shrink:0"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="2" fill="currentColor"/><path d="M8 0v3M8 13v3M0 8h3M13 8h3" stroke="currentColor" stroke-width="1.4"/></svg><span>メーカー選定</span></button>
+    <button class="btn-hdr selector-btn" id="btn-selector" onclick="var p=document.getElementById('wo-panel');var v=(p.style.display==='none'||!p.style.display);p.style.display=(v?'block':'none');if(v&&window._woRefreshOnOpen)window._woRefreshOnOpen();if(v&&typeof map!=='undefined'&&map.invalidateSize){setTimeout(function(){map.invalidateSize();},60);}if(typeof applyFilters==='function')applyFilters();" title="ワーク起点でメーカー選定"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" style="flex-shrink:0"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="2" fill="currentColor"/><path d="M8 0v3M8 13v3M0 8h3M13 8h3" stroke="currentColor" stroke-width="1.4"/></svg><span>メーカー選定</span></button>
     <button class="btn-help" onclick="startTutorial(true)" title="操作説明を再表示（?キー）" id="btn-help">?</button>
   </div>
 </header>
@@ -1432,11 +1432,11 @@ const _sb=window.supabase?supabase.createClient(_SB_URL,_SB_KEY):null;
     <!-- 地域（都道府県＋小牧からの距離） -->
     <div class="fp-section">
       <span class="fp-label">地域（都道府県）</span>
-      <select class="pref-select" id="pref-filter" onchange="applyFilters()">
+      <select class="pref-select" id="pref-filter" onchange="filterPref=this.value;applyFilters()">
         <option value="">すべて</option>
       </select>
       <span class="fp-label" style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
-        <span>小牧からの距離</span>
+        <span><span class="olab">小牧</span>からの距離</span>
         <span id="dist-slider-val" style="color:var(--accent)">制限なし</span>
       </span>
       <input type="range" id="dist-slider" min="0" max="800" step="10" value="800" oninput="onDistSlider(this.value)"/>
@@ -3481,7 +3481,7 @@ const GYOSHU_ORDER = ["機械加工","表面処理","熱処理","鍛造・鋳造
 const KOMAKI = { lat: 35.294, lng: 136.970 };
 // ===== 起点（訪問者が選べる。未設定なら小牧） =====
 let ORIGIN = { lat: KOMAKI.lat, lng: KOMAKI.lng, label: '小牧市', pref: '愛知県' };
-const ORIGIN_CITIES = {"兵庫県":{"神戸市":[34.7995,135.3655],"姫路市":[34.8173,134.689],"尼崎市":[34.7381,135.4151],"明石市":[34.6607,134.9652],"中央区":[34.685,135.4371],"西宮市":[34.7378,135.3399],"宝塚市":[34.7307,135.1757],"川崎市":[34.6518,134.9953],"加古川市":[34.7776,134.8764],"伊丹市":[34.7758,135.4011]},"東京都":{"港区":[35.6538,139.7496],"千代田区":[35.686,139.7581],"大田区":[35.5879,139.7561],"品川区":[35.6191,139.7251],"江東区":[35.6594,139.8078],"中央区":[35.6754,139.7725],"昭島市":[35.6865,139.6662],"渋谷区":[35.6614,139.699],"台東区":[35.7086,139.7813],"府中市":[35.667,139.4545],"立川市":[35.7074,139.4089],"中野区":[35.7049,139.6679],"世田谷区":[35.6272,139.648],"新宿区":[35.6958,139.7026],"墨田区":[35.7042,139.8086],"八王子市":[35.6467,139.5716],"北区":[35.763,139.7386],"町田市":[35.5515,139.423],"三鷹市":[35.6785,139.6884],"小金井市":[35.6946,139.5118],"文京区":[35.708,139.7523],"調布市":[35.6728,139.817],"葛飾区":[35.7357,139.8342],"目黒区":[35.6414,139.6981]},"埼玉県":{"さいたま市":[35.8912,139.7534],"入間市":[35.848,139.5424],"越谷市":[35.8732,139.7375],"川口市":[35.8119,139.7163],"新座市":[35.7934,139.5449],"飯能市":[35.857,139.649],"朝霞市":[35.8616,139.6456],"坂戸市":[35.9717,139.4094]},"山口県":{"下関市":[34.0129,130.9509],"宇部市":[33.9589,131.2287],"下松市":[33.9988,131.8738]},"岡山県":{"岡山市":[34.6636,133.939],"倉敷市":[34.5947,133.7632]},"愛知県":{"名古屋市":[35.14,136.9007],"小牧市":[35.305,136.9376],"春日井市":[35.1788,136.6091],"半田市":[34.8965,136.9396],"安城市":[34.9093,137.0304],"豊川市":[34.9214,137.2854],"稲沢市":[35.2361,136.8189],"犬山市":[35.3227,137.0042],"一宮市":[35.3059,136.8063],"知多市":[35.097,136.9724],"岡崎市":[35.0893,137.1237],"刈谷市":[34.9929,137.0128],"豊田市":[35.0834,137.1564],"碧南市":[34.865,136.9845],"瀬戸市":[35.2239,137.084],"岐阜県可児郡":[35.4316,137.1296],"北名古屋市":[35.2507,136.8957]},"大阪府":{"大阪市":[34.6698,135.4928],"東大阪市":[34.6801,135.6103],"門真市":[34.7111,135.5656],"堺市":[34.5806,135.4743],"吹田市":[34.7594,135.5173],"泉南郡":[34.3914,135.3461],"八尾市":[34.627,135.6012]},"京都府":{"京都市":[35.8623,136.7755],"京丹後市":[35.614,135.059]},"神奈川県":{"横浜市":[35.4543,139.6135],"川崎市":[35.5545,139.6831],"相模原市":[35.5356,139.3727],"平塚市":[35.34,139.3329],"藤沢市":[35.4356,139.539],"大和市":[35.3764,138.6137],"厚木市":[35.4194,139.3625],"横須賀市":[35.3002,139.6502],"伊勢原市":[35.4183,139.2663],"小田原市":[35.2785,139.1903],"麻生区":[35.5361,139.6699],"中原区":[35.5758,139.657],"海老名市":[35.4469,139.3902]},"茨城県":{"つくば市":[36.0811,140.1248],"水戸市":[36.3766,140.4701]},"三重県":{"松阪市":[34.5734,136.5377],"桑名市":[35.1176,136.6435],"鈴鹿市":[34.8817,136.5837]},"千葉県":{"船橋市":[35.6946,139.9825],"市川市":[35.7197,139.9318]},"栃木県":{"宇都宮市":[36.5567,139.8918],"足利市":[36.4364,139.4939],"小山市":[36.4387,139.8422],"松山市":[36.4394,140.0028]},"群馬県":{"高崎市":[36.3089,138.9801],"伊勢崎市":[36.3123,139.1874],"千代田区":[36.2519,139.4603],"前橋市":[36.3893,139.0633],"渋川市":[36.3915,139.0644]},"広島県":{"広島市":[34.3804,132.4388],"呉市":[34.2538,132.567],"福山市":[34.5549,133.3168],"三原市":[34.3917,132.4527],"尾道市":[34.4178,133.2347],"江田島市":[34.2279,132.4557],"東広島市":[34.4262,132.7434]},"長崎県":{"長崎市":[33.296,131.8131],"つくば市":[34.6052,129.3706],"佐世保市":[33.1641,129.7277]},"北海道":{"札幌市":[40.4344,139.8783]},"宮城県":{"仙台市":[36.4691,138.2321],"岩沼市":[38.1015,140.8577]},"宮崎県":{"宮崎市":[33.0455,133.1366]},"富山県":{"高岡市":[36.7362,137.0187],"富山市":[36.5751,137.2002]},"岐阜県":{"各務原市":[35.4001,136.847],"関市":[35.5126,136.9019],"可児市":[35.4266,137.0651],"安八郡":[35.3415,136.6752],"羽島市":[35.4093,136.8099],"中津川市":[35.4876,137.5005],"大垣市":[35.3674,136.6401],"海津市":[35.2205,136.6372],"美濃加茂市":[35.4407,137.0155],"瑞浪市":[35.362,137.2542],"岐阜市":[35.4039,136.731],"不破郡":[35.3621,136.5282],"郡上市":[35.7484,136.9643],"羽島郡":[35.3898,136.7825]},"愛媛県":{"松山市":[33.8161,132.7538]},"新潟県":{"新潟市":[37.8868,139.0501],"長岡市":[37.447,138.8512],"上越市":[37.159,138.2185],"村上市":[37.902,139.024]},"石川県":{"金沢市":[36.5724,136.6467],"かほく市":[36.7597,136.7547]},"福岡県":{"福岡市":[33.6913,130.5637],"北九州市":[33.891,130.8993],"遠賀郡":[33.7247,130.5312],"太宰府市":[33.5059,130.5259],"行橋市":[33.6081,130.4198],"久留米市":[33.3154,130.5158],"筑後市":[33.2008,130.4833]},"福島県":{"相馬市":[37.5577,140.9097],"福島市":[37.692,140.458],"郡山市":[37.4023,140.3582],"いわき市":[37.1242,140.9757]},"秋田県":{"由利本荘市":[39.4414,140.0534],"能代市":[40.2118,140.0272]},"長野県":{"飯田市":[35.4759,137.884],"上田市":[36.4365,138.2447],"長野市":[36.412,138.1877],"松本市":[36.221,137.9429],"駒ヶ根市":[35.7274,137.9296],"中野市":[36.738,138.3239]},"静岡県":{"浜松市":[34.7609,137.7808],"静岡市":[34.9751,138.3833],"浜名区":[34.7916,137.7831],"富士市":[35.1784,138.6541],"沼津市":[35.1319,138.8812],"富士宮市":[34.9752,138.3832],"中央区":[34.7118,137.7237],"掛川市":[34.6639,138.0732],"磐田市":[34.7184,137.8513]},"香川県":{"高松市":[34.2891,133.9862]},"滋賀県":{"大津市":[35.0181,135.8547],"草津市":[35.0162,135.9644]},"青森県":{"五所川原市":[40.8056,140.4427]},"鳥取県":{"鳥取市":[35.4958,134.226]},"山梨県":{"中央区":[35.6149,138.5493]}};
+const ORIGIN_CITIES = {"三重県":{"津市":[34.7333,136.5167],"松阪市":[34.5789,136.5371],"桑名市":[35.0519,136.6696],"いなべ市":[35.1134,136.572],"伊勢市":[34.4833,136.7],"四日市市":[34.9667,136.6167],"東員町":[35.0947,136.6006],"鈴鹿市":[34.8833,136.5833],"伊賀市":[34.758,136.1347],"木曽岬町":[35.0576,136.7438],"菰野町":[35.0,136.5167]},"京都府":{"京都市":[35.0211,135.7538],"京丹後市":[35.6062,135.0443],"久御山町":[34.8791,135.7544],"亀岡市":[35.0,135.5833],"向日市":[34.9654,135.7041],"宇治市":[34.8904,135.8032],"精華町":[34.7457,135.7567]},"佐賀県":{"佐賀市":[33.2333,130.3],"鳥栖市":[33.3667,130.5167]},"兵庫県":{"神戸市":[34.6913,135.183],"高砂市":[34.763,134.7923],"明石市":[34.6552,135.0069],"姫路市":[34.8167,134.7],"尼崎市":[34.7167,135.4167],"加西市":[34.9263,134.8453],"加東市":[34.9242,135.0261],"播磨町":[34.6956,134.8544],"たつの市":[34.8318,134.5434],"三田市":[34.9472,135.2139],"相生市":[34.8036,134.4681],"稲美町":[34.7481,134.9128],"三木市":[34.8,134.9833],"丹波市":[35.1603,135.0391],"加古川市":[34.7694,134.829],"宍粟市":[34.9811,134.564],"宝塚市":[34.7994,135.357],"淡路市":[34.4777,134.9307],"西宮市":[34.7156,135.332],"伊丹市":[34.7843,135.4013],"小野市":[34.85,134.9333],"川西市":[34.8167,135.4167],"朝来市":[35.2591,134.8139],"猪名川町":[34.9168,135.3784],"福崎町":[34.9527,134.7366],"豊岡市":[35.5401,134.8204],"赤穂市":[34.7597,134.3704],"香美町":[35.4869,134.5715]},"北海道":{"札幌市":[43.0667,141.35],"室蘭市":[42.3172,140.9881],"恵庭市":[42.8936,141.576],"北広島市":[42.9758,141.5672],"千歳市":[42.8194,141.6522],"士別市":[44.154,142.3731],"石狩市":[43.2397,141.3539],"苫小牧市":[42.6369,141.6033],"釧路市":[42.975,144.3747]},"千葉県":{"千葉市":[35.6,140.1167],"成田市":[35.7833,140.3167],"富津市":[35.3108,139.8188],"柏市":[35.8622,139.9773],"山武市":[35.6276,140.4176],"市川市":[35.7341,139.9065],"我孫子市":[35.8667,140.0167],"木更津市":[35.3833,139.9325],"船橋市":[35.7013,139.9865],"長南町":[35.397,140.235]},"和歌山県":{"和歌山市":[34.2333,135.1667],"日高川町":[33.9455,135.242],"有田市":[34.0809,135.119],"白浜町":[33.6833,135.35]},"埼玉県":{"さいたま市":[35.9081,139.6566],"入間市":[35.818,139.368],"三芳町":[35.83,139.508],"川口市":[35.8052,139.7107],"桶川市":[36.0,139.5572],"狭山市":[35.8529,139.4121],"越谷市":[35.8903,139.7892],"飯能市":[35.8519,139.3181],"川越市":[35.9086,139.4853],"新座市":[35.8209,139.5579],"東松山市":[36.0333,139.4167],"上尾市":[35.9714,139.6138],"上里町":[36.2409,139.1536],"八潮市":[35.8225,139.839],"北本市":[36.0332,139.5377],"和光市":[35.7894,139.6233],"坂戸市":[35.9569,139.3889],"富士見市":[35.8481,139.5552],"戸田市":[35.8145,139.6602],"日高市":[35.9166,139.3623],"朝霞市":[35.8047,139.6019],"深谷市":[36.1771,139.2603],"熊谷市":[36.135,139.39],"美里町":[36.1663,139.1578],"羽生市":[36.1667,139.5333],"鴻巣市":[36.0687,139.5168],"鶴ヶ島市":[35.96,139.4028]},"大分県":{"大分市":[33.2333,131.6],"国東市":[33.5547,131.728],"佐伯市":[32.95,131.9]},"大阪府":{"大阪市":[34.6938,135.5011],"東大阪市":[34.6667,135.5833],"堺市":[34.5822,135.4665],"摂津市":[34.7782,135.5951],"門真市":[34.7381,135.5744],"八尾市":[34.6167,135.6],"吹田市":[34.7614,135.5157],"柏原市":[34.5833,135.6167],"熊取町":[34.3918,135.3458],"高石市":[34.5167,135.4333],"交野市":[34.7933,135.686],"大東市":[34.7138,135.6203],"守口市":[34.7333,135.5667],"岸和田市":[34.4667,135.3667],"島本町":[34.8835,135.6756],"茨木市":[34.8164,135.5683],"豊中市":[34.7824,135.4693]},"奈良県":{"奈良市":[34.685,135.8048],"大和郡山市":[34.6119,135.7773],"御所市":[34.45,135.7333],"橿原市":[34.509,135.7929],"生駒市":[34.6833,135.7]},"宮城県":{"仙台市":[38.2667,140.8667],"岩沼市":[38.1047,140.8594],"丸森町":[37.9167,140.7667],"名取市":[38.1667,140.8833],"多賀城市":[38.3,141.0],"大崎市":[38.5887,140.973],"登米市":[38.7088,141.1558],"白石市":[38.0033,140.6183],"美里町":[38.5696,140.9995]},"宮崎県":{"宮崎市":[31.9167,131.4167],"延岡市":[32.5833,131.6667]},"富山県":{"富山市":[36.7,137.2167],"高岡市":[36.75,137.0167],"南砺市":[36.5692,136.9116],"射水市":[36.7683,137.1257],"魚津市":[36.8,137.4]},"山口県":{"山口市":[34.1833,131.4667],"下関市":[33.9555,130.9371],"宇部市":[33.9431,131.2511],"下松市":[34.0096,131.8664],"光市":[33.955,131.95]},"山形県":{"山形市":[38.2333,140.3667],"米沢市":[37.91,140.1167],"酒田市":[38.9167,139.855],"寒河江市":[38.3725,140.2725],"新庄市":[38.7586,140.3008],"鶴岡市":[38.7217,139.8217]},"山梨県":{"甲府市":[35.6667,138.5667],"韮崎市":[35.7,138.45],"上野原市":[35.6167,139.1167],"中央市":[35.6149,138.5493],"南アルプス市":[35.616,138.4634],"昭和町":[35.6279,138.5351],"甲斐市":[35.6846,138.5098],"西桂町":[35.5307,138.8613],"都留市":[35.5473,138.9096]},"岐阜県":{"岐阜市":[35.4229,136.7604],"各務原市":[35.4167,136.8667],"可児市":[35.4044,137.0559],"関市":[35.4833,136.9167],"安八町":[35.3155,136.6471],"大垣市":[35.35,136.6167],"羽島市":[35.329,136.6805],"中津川市":[35.4833,137.5],"坂祝町":[35.4377,136.9837],"輪之内町":[35.2904,136.6291],"郡上市":[35.7369,136.9585],"養老町":[35.3223,136.5384],"八百津町":[35.4667,137.15],"土岐市":[35.35,137.1833],"垂井町":[35.3667,136.5333],"岐南町":[35.3854,136.811],"御嵩町":[35.4167,137.1333],"恵那市":[35.4472,137.3833],"海津市":[35.2017,136.6351],"瑞浪市":[35.3667,137.25],"神戸町":[35.4167,136.6],"笠松町":[35.3667,136.7667],"美濃加茂市":[35.482,137.0217]},"岡山県":{"岡山市":[34.65,133.9333],"倉敷市":[34.5833,133.7667],"総社市":[34.6753,133.7509],"津山市":[35.0521,133.9989],"浅口市":[34.5348,133.603],"矢掛町":[34.6285,133.5924],"美作市":[35.0414,134.2244],"赤磐市":[34.8099,134.0215]},"岩手県":{"盛岡市":[39.7,141.15],"北上市":[39.2833,141.1167],"滝沢市":[39.8028,141.1347]},"島根県":{"松江市":[35.4833,133.05],"安来市":[35.3361,133.1838],"江津市":[35.0086,132.2257]},"広島県":{"広島市":[34.4,132.45],"呉市":[34.2322,132.5666],"江田島市":[34.2386,132.4797],"大竹市":[34.2075,132.2206],"尾道市":[34.4167,133.2],"東広島市":[34.4086,132.7368],"福山市":[34.4833,133.3667],"三次市":[34.8,132.85],"海田町":[34.3639,132.5295]},"徳島県":{"徳島市":[34.0667,134.5667],"松茂町":[34.1338,134.5806]},"愛媛県":{"松山市":[33.8392,132.7657],"新居浜市":[33.9605,133.3052],"松前町":[33.7876,132.7112],"西条市":[33.9167,133.1833]},"愛知県":{"名古屋市":[35.1815,136.9064],"小牧市":[35.294,136.97],"春日井市":[35.2476,136.9723],"豊山町":[35.2437,136.9065],"半田市":[34.8833,136.9333],"豊田市":[35.0833,137.15],"一宮市":[35.3,136.8],"弥富市":[35.1053,136.7338],"飛島村":[35.0591,136.8287],"安城市":[34.9583,137.0805],"清須市":[35.2167,136.8333],"北名古屋市":[35.247,136.8783],"稲沢市":[35.25,136.7833],"豊川市":[34.8167,137.4],"犬山市":[35.38,136.9429],"大口町":[35.3367,136.9268],"津島市":[35.1667,136.7167],"知立市":[35.0,137.0333],"碧南市":[34.8833,136.9833],"豊橋市":[34.7667,137.3833],"あま市":[35.1831,136.7997],"みよし市":[35.0897,137.09],"刈谷市":[34.9833,136.9833],"大府市":[35.0176,136.9495],"尾張旭市":[35.208,137.03],"岡崎市":[34.95,137.1667],"知多市":[35.0027,136.8642],"岩倉市":[35.2833,136.8667],"常滑市":[34.8833,136.85],"新城市":[34.9,137.5],"日進市":[35.1368,137.0524],"東浦町":[34.9485,136.9637],"東海市":[35.0227,136.9089],"東郷町":[35.109,137.0218],"武豊町":[34.85,136.9167],"瀬戸市":[35.2333,137.1],"蟹江町":[35.1333,136.8],"豊明市":[35.038,136.9993],"高浜市":[34.9167,136.9833]},"新潟県":{"新潟市":[37.9226,139.0412],"村上市":[38.2333,139.4833],"上越市":[37.1483,138.2364],"胎内市":[38.0646,139.4056],"燕市":[37.6645,138.9252],"加茂市":[37.6644,139.035],"長岡市":[37.45,138.85],"阿賀野市":[37.8361,139.2233],"三条市":[37.6167,138.95],"佐渡市":[38.025,138.3593],"刈羽村":[37.4297,138.6188],"新発田市":[37.95,139.3333],"柏崎市":[37.3667,138.55],"田上町":[37.7113,139.0721],"魚沼市":[37.2449,138.9623]},"東京都":{"新宿区":[35.6938,139.7034],"港区":[35.6581,139.7515],"千代田区":[35.6845,139.7506],"大田区":[35.5613,139.716],"中央区":[35.67,139.7754],"品川区":[35.6184,139.7306],"江東区":[35.6554,139.7935],"瑞穂町":[35.7738,139.3474],"八王子市":[35.6558,139.3239],"昭島市":[35.7208,139.38],"渋谷区":[35.6589,139.7066],"羽村市":[35.7623,139.3195],"台東区":[35.7075,139.7788],"三鷹市":[35.6836,139.56],"墨田区":[35.7329,139.8209],"府中市":[35.6745,139.4822],"武蔵村山市":[35.7424,139.4264],"あきる野市":[35.7285,139.2318],"世田谷区":[35.6419,139.6472],"中野区":[35.7045,139.6695],"小平市":[35.726,139.4851],"立川市":[35.7091,139.4189],"北区":[35.7526,139.7335],"町田市":[35.5403,139.4508],"葛飾区":[35.7333,139.85],"国立市":[35.6833,139.4385],"小金井市":[35.7001,139.5111],"文京区":[35.708,139.7523],"新宿区市":[35.6912,139.7085],"日野市":[35.6731,139.4003],"東村山市":[35.7546,139.4685],"目黒区":[35.6322,139.7017],"稲城市":[35.633,139.4997],"調布市":[35.6714,139.5562]},"栃木県":{"宇都宮市":[36.5667,139.8833],"足利市":[36.3333,139.45],"佐野市":[36.3167,139.5833],"大田原市":[36.8667,140.0333],"小山市":[36.3,139.8],"さくら市":[36.7207,139.9878],"下野市":[36.4132,139.8662],"真岡市":[36.4333,140.0167],"那須塩原市":[36.9768,140.0664],"鹿沼市":[36.55,139.7333],"上三川町":[36.4333,139.9167],"栃木市":[36.3833,139.7333],"芳賀町":[36.5645,140.0121],"塩谷町":[36.7648,139.8814],"壬生町":[36.4167,139.8],"矢板市":[36.8,139.9333],"那須町":[36.9737,140.0811]},"沖縄県":{"那覇市":[26.213,127.6785]},"滋賀県":{"大津市":[35.0,135.8667],"愛荘町":[35.1609,136.2474],"日野町":[35.0,136.25],"東近江市":[35.1039,136.2627],"栗東市":[35.0275,135.9997],"甲良町":[35.2041,136.2612],"甲賀市":[34.9802,136.1575],"米原市":[35.3167,136.2833],"草津市":[35.0167,135.9667],"野洲市":[35.1005,136.0178]},"熊本県":{"熊本市":[32.8059,130.6918],"南関町":[33.0272,130.5891]},"石川県":{"金沢市":[36.6,136.6167],"白山市":[36.482,136.5868],"能美市":[36.4097,136.4847],"かほく市":[36.7576,136.7116],"加賀市":[36.3,136.3333],"小松市":[36.4026,136.4509],"羽咋市":[36.8833,136.7833],"津幡町":[36.6701,136.7403],"野々市市":[36.5333,136.6167]},"神奈川県":{"横浜市":[35.4333,139.65],"川崎市":[35.5206,139.7172],"相模原市":[35.5671,139.2417],"平塚市":[35.3278,139.3373],"藤沢市":[35.3493,139.4767],"厚木市":[35.4427,139.3693],"大和市":[35.4728,139.451],"横須賀市":[35.2836,139.6672],"鎌倉市":[35.3109,139.547],"伊勢原市":[35.3993,139.3102],"小田原市":[35.2556,139.1597],"座間市":[35.4879,139.391],"愛川町":[35.5405,139.312],"海老名市":[35.3812,139.3965],"茅ケ崎市":[35.3364,139.4043],"茅ヶ崎市":[35.3364,139.4043]},"福井県":{"福井市":[36.0644,136.2226],"坂井市":[36.1473,136.1941],"あわら市":[36.2231,136.1924]},"福岡県":{"福岡市":[33.6,130.4167],"北九州市":[33.8518,130.8503],"久留米市":[33.3167,130.5167],"岡垣町":[33.8581,130.6403],"太宰府市":[33.5128,130.5239],"宮若市":[33.7171,130.6412],"筑後市":[33.2054,130.4918],"筑紫野市":[33.4963,130.5156],"行橋市":[33.7287,130.983],"鞍手町":[33.808,130.6527]},"福島県":{"福島市":[37.75,140.4667],"相馬市":[37.7928,140.9294],"いわき市":[37.05,140.8833],"郡山市":[37.4,140.3833],"南相馬市":[37.6291,140.9787],"喜多方市":[37.65,139.8667],"田村市":[37.4305,140.6034],"西郷村":[37.1482,140.1688],"鏡石町":[37.235,140.3769],"二本松市":[37.5833,140.4333],"平田村":[37.2607,140.5439],"新地町":[37.846,140.9064],"本宮市":[37.5139,140.4006],"桑折町":[37.8333,140.5167],"棚倉町":[37.0305,140.3829],"白河市":[37.1195,140.2621],"石川町":[37.15,140.45],"須賀川市":[37.2833,140.3833]},"秋田県":{"秋田市":[39.7167,140.1167],"由利本荘市":[39.3895,140.0581],"にかほ市":[39.2708,139.9395],"能代市":[40.2084,140.0274],"潟上市":[39.8787,139.9977]},"群馬県":{"前橋市":[36.4,139.0833],"高崎市":[36.3333,139.0167],"伊勢崎市":[36.3167,139.2],"安中市":[36.3301,138.8958],"みどり市":[36.4449,139.2845],"太田市":[36.3,139.3667],"富岡市":[36.2541,138.8981],"渋川市":[36.4833,139.0],"千代田町":[36.2068,139.4836],"大泉町":[36.2457,139.4054],"板倉町":[36.221,139.596],"榛東村":[36.4486,138.9628],"玉村町":[36.3,139.1167],"甘楽町":[36.2336,138.9095],"藤岡市":[36.2462,139.072],"邑楽町":[36.2268,139.4692]},"茨城県":{"水戸市":[36.35,140.45],"日立市":[36.6,140.65],"つくば市":[36.0833,140.1167],"土浦市":[36.0905,140.2105],"龍ケ崎市":[35.9,140.1833],"ひたちなか市":[36.3966,140.5348],"北茨城市":[36.7867,140.749],"古河市":[36.1833,139.7167],"守谷市":[35.9333,140.0],"小美玉市":[36.2545,140.3796],"石岡市":[36.1833,140.2667],"那珂市":[36.4689,140.539]},"長崎県":{"長崎市":[32.75,129.8833],"時津町":[32.8333,129.85],"諫早市":[32.8411,130.0431],"佐世保市":[33.1683,129.725],"東彼杵町":[33.0311,129.9585],"長与町":[32.8589,129.8814]},"長野県":{"長野市":[36.65,138.1833],"飯田市":[35.5196,137.8207],"上田市":[36.4027,138.2816],"松川町":[35.6023,137.9098],"松本市":[36.2333,137.9667],"下諏訪町":[36.0822,138.0831],"伊那市":[35.8276,137.9538],"箕輪町":[35.9157,137.9513],"辰野町":[35.9843,137.9972],"中野市":[36.75,138.3667],"佐久市":[36.2167,138.4833],"原村":[35.9644,138.2175],"坂城町":[36.4667,138.1833],"宮田村":[35.7667,137.95],"富士見町":[35.9009,138.2504],"小諸市":[36.3167,138.4333],"岡谷市":[36.0566,138.0451],"御代田町":[36.3366,138.5129],"東御市":[36.3558,138.3609],"池田町":[36.4167,137.8833],"豊丘村":[35.5246,137.9493],"駒ヶ根市":[35.7166,137.9375],"高森町":[35.5385,137.8816]},"青森県":{"青森市":[40.8167,140.7333],"八戸市":[40.5,141.5],"おいらせ町":[40.6623,141.3595],"三沢市":[40.6868,141.3897],"五戸町":[40.5428,141.3446],"五所川原市":[40.8044,140.4414],"南部町":[40.4648,141.4128]},"静岡県":{"静岡市":[34.9833,138.3833],"浜松市":[34.7,137.7333],"島田市":[34.8167,138.1833],"沼津市":[35.1,138.8667],"磐田市":[34.7,137.85],"伊豆の国市":[35.0391,138.9514],"吉田町":[34.8005,138.2395],"富士宮市":[35.2167,138.6167],"富士市":[35.1667,138.6833],"御殿場市":[35.3186,138.9434],"掛川市":[34.7667,138.0167],"清水町":[35.1052,138.908],"焼津市":[34.8688,138.3195],"藤枝市":[34.8667,138.2667],"袋井市":[34.75,137.9167],"長泉町":[35.147,138.9033]},"香川県":{"高松市":[34.3333,134.05]},"高知県":{"高知市":[33.55,133.5333]},"鳥取県":{"鳥取市":[35.5,134.2333],"米子市":[35.4333,133.3333],"境港市":[35.5377,133.2309]},"鹿児島県":{"鹿児島市":[31.5667,130.55],"霧島市":[31.7409,130.7629],"鹿屋市":[31.3833,130.85],"与論町":[27.0487,128.4182],"伊仙町":[27.6761,128.9372],"南種子町":[30.3962,130.9478],"日置市":[31.5833,130.35]}}; /* 2026-12-24 再作成: 市区町村の代表位置(GeoNames, CC BY 4.0)。対象は登録会社のある市区町村と都道府県庁所在地 */
 
 // ================================================================
 // 企業データ（カテゴリ・設備IDを追加）
@@ -3521,6 +3521,7 @@ function haversineKm(lat1,lng1,lat2,lng2) {
   return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 // 小牧からの距離をキャッシュ
+function _olab(){return ORIGIN.label==='小牧市'?'小牧':ORIGIN.label;}
 function recomputeDistances(){ companies.forEach(c => { if(c.lat&&c.lng) c._dist = Math.round(haversineKm(ORIGIN.lat,ORIGIN.lng,c.lat,c.lng)); }); }
 recomputeDistances();
 // ===== 起点セレクタ =====
@@ -3542,8 +3543,12 @@ function onOriginCity(){
   var co=(ORIGIN_CITIES[p]||{})[c]; if(!co) return;
   ORIGIN={lat:co[0],lng:co[1],label:c,pref:p};
   recomputeDistances();
+  document.querySelectorAll('.olab').forEach(function(e){e.textContent=_olab();});
+  if(typeof _originMarker!=='undefined'&&_originMarker){_originMarker.setLatLng([ORIGIN.lat,ORIGIN.lng]);_originMarker.setTooltipContent('🏭 起点：'+ORIGIN.label);}
   if(typeof distCircle!=='undefined' && distCircle && typeof map!=='undefined'){ try{ map.removeLayer(distCircle); distCircle=null; if(filterDist>0) setDistFilter(filterDist); }catch(e){} }
   if(typeof applyFilters==='function') applyFilters();
+  if(window._woRefreshIfOpen) window._woRefreshIfOpen();
+  if(typeof activeCard!=='undefined'&&activeCard>=0&&companies[activeCard]&&document.getElementById('drawer').classList.contains('open')){document.getElementById('drawer-label').textContent=companies[activeCard].pref+' / '+_olab()+'から'+companies[activeCard]._dist+'km';renderDrawer(companies[activeCard]);}
 }
 
 // 物流コスト概算（km→目安金額）
@@ -3610,7 +3615,7 @@ const komakiIcon = L.divIcon({
   </svg>`,
   iconSize:[36,36],iconAnchor:[18,18]
 });
-L.marker([KOMAKI.lat,KOMAKI.lng],{icon:komakiIcon,zIndexOffset:9000})
+const _originMarker = L.marker([ORIGIN.lat,ORIGIN.lng],{icon:komakiIcon,zIndexOffset:9000})
   .addTo(map)
   .bindTooltip('🏭 拠点：小牧市',{permanent:false,className:'',direction:'top'});
 
@@ -3733,7 +3738,7 @@ function initLegend(){
   el.innerHTML = Object.entries(CATEGORIES).map(([k,cat])=>
     `<div class="legend-row"><div class="legend-dot" style="background:${cat.color}"></div>${cat.label}</div>`
   ).join('')+`<div class="legend-row" style="margin-top:5px;border-top:1px solid var(--border);padding-top:4px">
-    <div class="legend-dot" style="background:var(--accent);border:1.5px solid var(--accent)"></div>拠点（小牧）</div>`;
+    <div class="legend-dot" style="background:var(--accent);border:1.5px solid var(--accent)"></div>起点（<span class="olab">${_olab()}</span>）</div>`;
 }
 
 // ================================================================
@@ -3764,20 +3769,16 @@ function onSearchInput(){
 }
 
 // 社名・住所 検索 正規化ヘルパー（追加）
-const normQ = s => (s||'').toString().toLowerCase()
-  .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+const normQ = s => (s||'').toString().normalize('NFKC').toLowerCase();
+let _aliasN=null; /* 別名辞書の見出しも同じ規則で正規化 */
 
 // クエリ→alias展開ヘルパー（追加）
 function expandQueryVariants(q){
   const vs = new Set();
   if(!q) return vs;
   vs.add(q);
-  if(COMPANY_ALIASES[q]) COMPANY_ALIASES[q].forEach(n => vs.add(normQ(n)));
-  if(q.length >= 3){
-    for(const key in COMPANY_ALIASES){
-      if(key.includes(q)) COMPANY_ALIASES[key].forEach(n => vs.add(normQ(n)));
-    }
-  }
+  if(!_aliasN) _aliasN = Object.keys(COMPANY_ALIASES).map(k => [normQ(k), COMPANY_ALIASES[k].map(normQ)]);
+  _aliasN.forEach(a => { if(a[0]===q || (q.length>=3 && a[0].includes(q))) a[1].forEach(n => vs.add(n)); });
   return vs;
 }
 
@@ -3955,7 +3956,7 @@ function _certKeyCheck(c, k){
   if(k==='shtAirbus')     return /airbus/i.test(ct);
   if(k==='shtAms2750')    return /ams.?2750/i.test(ct);
   if(k==='shtMilSpec')    return /\bmil[-\s_]/i.test(ct);
-  if(k==='jisq9100')      return /jis.?q.?9100|as9100|en9100/i.test(ct) || /9100/.test((c.certStd||''));
+  if(k==='jisq9100')      return /jis.?q.?9100|as9100|en9100/i.test(ct) || /9100/.test((c.certStd||'')) || !!(window.CERT && CERT[dvNorm(c.oin)] && CERT[dvNorm(c.oin)].has9100);
   return c[k]===true; // 将来のbooleanフィールド向けfallback
 }
 
@@ -3970,7 +3971,7 @@ function getFilteredSorted(_qOv, _qeOv){
   return companies
     .filter(c=>{
       // ワーク起点選定の結果ハイライト（selOinSet集合があればそのOINのみ表示）
-      if(window.selOinSet && window.selOinSet.size && (function(){var _wp=document.getElementById('wo-panel');return _wp && _wp.style.display && _wp.style.display!=='none';})()){ if(!c.oin || !window.selOinSet.has(String(c.oin))) return false; }
+      if(window.selOinSet && (function(){var _wp=document.getElementById('wo-panel');return _wp && _wp.style.display && _wp.style.display!=='none';})()){ if(!c.oin || !window.selOinSet.has(String(c.oin))) return false; }
       if(window.myMakerOn && window.myMakerSet && window.myMakerSet.size){ if(!c.oin || !window.myMakerSet.has(String(c.oin))) return false; }
       // 社名・住所・備考・設備テキスト 検索 + alias展開（追加→拡張）
       if(q){
@@ -4176,10 +4177,8 @@ function _kakoPoint(oin,sysId){
  return best;
 }
 function _kakoCi(){var ci={};try{(typeof companies!=='undefined'&&companies||[]).forEach(function(c){ci[_kakoNorm(c.oin)]=c;});}catch(_e){}return ci;}
-function _kakoSet(){
- if(typeof myMakerOn!=='undefined'&&myMakerOn&&typeof myMakerSet!=='undefined'&&myMakerSet&&myMakerSet.size)return Array.from(myMakerSet);
- if(window.selOinSet&&window.selOinSet.size)return Array.from(window.selOinSet);
- return null;
+function _kakoSet(){ /* 地図に表示中の会社を対象とする（絞り込みが無ければ全社） */
+ try{var f=getFilteredSorted();return f.length<companies.length?f.map(function(c){return String(c.oin);}):null;}catch(_e){return null;}
 }
 function kakoOpen(){var p=_kakoPanel();p.style.display=(p.style.display==='none'?'block':'none');if(p.style.display==='block')kakoRender();}
 function kakoClose(){var p=document.getElementById('kako-panel');if(p)p.style.display='none';}
@@ -4221,9 +4220,9 @@ function _kakoMenu(){
 }
 function _kakoWork(){
  var ax=_kakoAxis(kakoSysId);
- function g(id){var e=document.getElementById(id);return e?(+e.value||0):0;}
- if(ax==='xy'){var x=g('inp-x')||g('dr-ix'),y=g('inp-y')||g('dr-iy');return (x&&y)?{a:x,b:y}:null;}
- if(ax==='phil'){var d=g('inp-dia'),l=g('inp-len');return (d)?{a:d,b:l||0}:null;}
+ var w=window._woWork?window._woWork():null;if(!w)return null;
+ if(ax==='xy'&&w.X&&w.Y)return {a:w.X,b:w.Y};
+ if(ax==='phil'&&w.D)return {a:w.D,b:w.L||0};
  return null;
 }
 function _kakoNice(v){if(!v)return 100;var p=Math.pow(10,Math.floor(Math.log10(v)));var n=v/p;var s=n<=1?1:n<=2?2:n<=5?5:10;return s*p;}
@@ -4238,8 +4237,8 @@ function kakoRender(){
  var sel=_kakoSet();var ci=_kakoCi();var pts=[];
  var pool=sel||Object.keys(EQUIP_DEV_BY_OIN);
  pool.forEach(function(o){var oin=_kakoNorm(o);var pt=_kakoPoint(oin,kakoSysId);if(pt){var c=ci[oin];pt.oin=oin;pt.name=(c&&c.name)||oin;pt.self=!!(typeof myMakerSet!=='undefined'&&myMakerSet&&myMakerSet.has(String(oin)));pts.push(pt);}});
- if(al)al.textContent=lab+' ・ '+pts.length+'社'+(sel?'（選択中）':'（全社）');
- if(!pts.length){plot.innerHTML='<div style="font-size:12px;color:#7a8aa0;padding:24px 0;text-align:center">この系統でプロットできる設備データがありません</div>';return;}
+ if(al)al.textContent=lab+' ・ '+pts.length+'社'+(sel?'（表示中の会社）':'（全社）');
+ if(!pts.length){['kako-table','kako-legend'].forEach(function(i){var e=document.getElementById(i);if(e)e.innerHTML='';});plot.innerHTML='<div style="font-size:12px;color:#7a8aa0;padding:24px 0;text-align:center">この系統でプロットできる設備データがありません</div>';return;}
  var mx=Math.max.apply(null,pts.map(function(p){return p.x;}));
  var my=Math.max.apply(null,pts.map(function(p){return p.y;}));
  var work=_kakoWork();if(work){mx=Math.max(mx,work.a);my=Math.max(my,work.b);}
@@ -4313,7 +4312,7 @@ function buildEmptyStateHTML(){
     filterDist = 0;
     const n = getFilteredSorted().length;
     filterDist = origDist;
-    if(n > 0) reliefs.push({label:'距離フィルタを解除 (+' + n + '件)', action:"filterDist=0;const ds=document.getElementById('dist-filter');if(ds){ds.value=0;}const dv=document.getElementById('dist-val');if(dv){dv.textContent='∞';}applyFilters()"});
+    if(n > 0) reliefs.push({label:'距離フィルタを解除 (+' + n + '件)', action:"setDistFilter(0)"});
   }
   // 都道府県
   if(filterPref){
@@ -4327,7 +4326,7 @@ function buildEmptyStateHTML(){
     filterCats = new Set(Object.keys(CATEGORIES));
     const n = getFilteredSorted().length;
     filterCats = origCats;
-    if(n > 0) reliefs.push({label:'工程カテゴリを全ON (+' + n + '件)', action:"filterCats=new Set(Object.keys(CATEGORIES));document.querySelectorAll('.cat-chip').forEach(el=>el.classList.remove('off'));applyFilters()"});
+    if(n > 0) reliefs.push({label:'工程カテゴリを全ON (+' + n + '件)', action:"filterCats=new Set(Object.keys(CATEGORIES));updateChips();applyFilters()"});
   }
   // 業種（全ONでない場合）
   if(typeof OASIS_CATEGORY_COLORS === 'object' && filterOasisCats.size < Object.keys(OASIS_CATEGORY_COLORS).length){
@@ -4346,7 +4345,7 @@ function buildEmptyStateHTML(){
   // 検索クエリ
   if(q){
     const n = getFilteredSorted('').length;
-    if(n > 0) reliefs.push({label:'検索クエリ「' + rawQ + '」を解除 (+' + n + '件)', action:"document.getElementById('q-search').value='';applyFilters()"});
+    if(n > 0) reliefs.push({label:'検索クエリ「' + rawQ + '」を解除 (+' + n + '件)', action:"document.getElementById('q-search').value='';if(document.getElementById('mm-q'))document.getElementById('mm-q').value='';applyFilters()"});
   }
   // 設備名称クエリの解除（追加）
   const rawQE = (document.getElementById('q-equip')?.value || '').trim();
@@ -4354,15 +4353,25 @@ function buildEmptyStateHTML(){
     const n = getFilteredSorted(undefined, '').length;
     if(n > 0) reliefs.push({label:'設備名称「' + rawQE + '」を解除 (+' + n + '件)', action:"document.getElementById('q-equip').value='';applyFilters()"});
   }
+  // ワーク寸法
+  if(filterWork.on){
+    filterWork.on = false;
+    const n = getFilteredSorted().length;
+    filterWork.on = true;
+    if(n > 0) reliefs.push({label:'ワーク寸法の条件を解除 (+' + n + '件)', action:"['work-X','work-Y','work-Z','work-D','work-L'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});onWorkInput()"});
+  }
+  if((rawQE || rawQ) && !isUnlocked) parts.push('<div class="empty-section"><div class="empty-section-ttl">設備名での検索はログイン後に利用できます</div><button class="dd-cta-b" onclick="unlockPrompt()">🔓 ログイン（無料）</button></div>');
   // 全フィルタ解除（最終手段）
-  if(reliefs.length >= 2){
+  if(reliefs.length !== 1){
     filterCats = new Set(Object.keys(CATEGORIES));
     filterOasisCats = new Set(Object.keys(OASIS_CATEGORY_COLORS));
     filterPref = ''; filterDist = 0; filterEquipState = 'off';
-    const n = getFilteredSorted('').length;
+    const _fw = filterWork.on; filterWork.on = false;
+    const n = getFilteredSorted('','').length;
+    filterWork.on = _fw;
     filterCats = origCats; filterOasisCats = origOasis;
     filterPref = origPref; filterDist = origDist; filterEquipState = origEquipState;
-    if(n > 0) reliefs.push({label:'★ 全フィルタを解除 (+' + n + '件)', action:"filterCats=new Set(Object.keys(CATEGORIES));filterOasisCats=new Set(Object.keys(OASIS_CATEGORY_COLORS));filterPref='';filterDist=0;filterEquipState='off';document.querySelectorAll('.cat-chip').forEach(el=>el.classList.remove('off'));if(typeof selectAllOasisCats==='function')selectAllOasisCats();const inp=document.getElementById('q-search');if(inp)inp.value='';const inp2=document.getElementById('q-equip');if(inp2)inp2.value='';const ps=document.getElementById('pref-filter');if(ps)ps.value='';const ds=document.getElementById('dist-filter');if(ds)ds.value=0;const dv=document.getElementById('dist-val');if(dv)dv.textContent='∞';applyFilters()"});
+    if(n > 0) reliefs.push({label:'★ 全フィルタを解除 (+' + n + '件)', action:"['q-search','q-equip','mm-q'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});clearFilters()"});
   }
 
   if(reliefs.length){
@@ -4400,7 +4409,8 @@ function renderAll(filtered){
   if(filtered.length === 0){
     list.innerHTML = buildEmptyStateHTML();
     const rc = document.getElementById('result-count');
-    if(rc) rc.textContent = '0';
+    if(rc) rc.textContent = '0件';
+    ['shown-count','fptab-list-cnt'].forEach(function(i){var e=document.getElementById(i);if(e)e.textContent='0';});
     return;
   }
 
@@ -4455,7 +4465,7 @@ function renderAll(filtered){
       ${hasEquip?`<span style="font-size:9px;background:rgba(57,255,20,.12);color:#39ff14;padding:1px 6px;border-radius:2px;font-family:monospace">設備データあり</span>`:''}
       <div class="popup-div"></div>
       <div class="popup-addr">${c.addr}${c.tel?`<br>TEL: ${c.tel}`:''}</div>
-      <div class="popup-dist" style="color:${distCol}">小牧から ${c._dist}km ／ ${logisticsCostHint(c._dist)}</div>
+      <div class="popup-dist" style="color:${distCol}">${_olab()}から ${c._dist}km ／ ${logisticsCostHint(c._dist)}</div>
       ${equipInfo}
       ${hpLink||epLink ? `<div style="display:flex;gap:6px;margin-top:4px">${hpLink}${epLink}</div>` : ''}
     </div>`;
@@ -4516,7 +4526,7 @@ function setDistFilter(km){
   });
   if(distCircle){map.removeLayer(distCircle);distCircle=null;}
   if(km>0){
-    distCircle=L.circle([KOMAKI.lat,KOMAKI.lng],{
+    distCircle=L.circle([ORIGIN.lat,ORIGIN.lng],{
       radius:km*1000,
       color:'rgba(0,212,255,0.5)',
       fillColor:'rgba(0,212,255,0.04)',
@@ -4524,7 +4534,7 @@ function setDistFilter(km){
       weight:1.5,
       dashArray:'6 6'
     }).addTo(map);
-    map.flyTo([KOMAKI.lat,KOMAKI.lng],km<80?10:km<150?9:km<300?8:7,{duration:.8});
+    map.flyTo([ORIGIN.lat,ORIGIN.lng],km<80?10:km<150?9:km<300?8:7,{duration:.8});
   }
   var _ds2=document.getElementById('dist-slider');if(_ds2)_ds2.value=(km===0?800:km);
   var _dv2=document.getElementById('dist-slider-val');if(_dv2)_dv2.textContent=(km===0?'制限なし':km+' km');
@@ -4542,7 +4552,7 @@ function onDistSlider(v){
   });
   if(distCircle){map.removeLayer(distCircle);distCircle=null;}
   if(filterDist>0){
-    distCircle=L.circle([KOMAKI.lat,KOMAKI.lng],{radius:filterDist*1000,color:'rgba(0,212,255,0.5)',fillColor:'rgba(0,212,255,0.04)',fillOpacity:1,weight:1.5,dashArray:'6 6'}).addTo(map);
+    distCircle=L.circle([ORIGIN.lat,ORIGIN.lng],{radius:filterDist*1000,color:'rgba(0,212,255,0.5)',fillColor:'rgba(0,212,255,0.04)',fillOpacity:1,weight:1.5,dashArray:'6 6'}).addTo(map);
   }
   /*PERF:2026-06-10 ドラッグ中の全再描画を抑制*/
   clearTimeout(window._distSliderTimer);
@@ -4559,7 +4569,7 @@ function setWorkShape(s){
   onWorkInput();
 }
 function onWorkInput(){
-  function gv(id){var e=document.getElementById(id);return e?(parseFloat(e.value)||0):0;}
+  function gv(id){var e=document.getElementById(id);return e?(parseFloat(String(e.value).normalize('NFKC').replace(/[,、\s]/g,''))||0):0;}
   filterWork.X=gv('work-X');filterWork.Y=gv('work-Y');filterWork.Z=gv('work-Z');
   filterWork.D=gv('work-D');filterWork.L=gv('work-L');
   var anyK=(filterWork.shape==='kaku'&&(filterWork.X||filterWork.Y||filterWork.Z));
@@ -4604,7 +4614,7 @@ function clearFilters(){
   filterCats=new Set(Object.keys(CATEGORIES));
   filterPref='';filterDist=0;filterEquip=false;filterEquipState='off';
   filterOasisCats=new Set(GYOSHU_ORDER);
-  filterWebOnly=false;
+  filterWebOnly=false;window.selCerts=[];window.selSizeKw=''; /* 3ステップ検索の条件も解除 */
   filterWork={on:false,shape:'kaku',X:0,Y:0,Z:0,D:0,L:0};
   ['work-X','work-Y','work-Z','work-D','work-L'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
   if(typeof setWorkShape==='function')setWorkShape('kaku');
@@ -4733,12 +4743,12 @@ function openDrawer(origIdx){
       var _fm=leafletMarkers[origIdx];
       if(_fm){
         _fm.setZIndexOffset(2000);
-        if(_fm.openPopup) setTimeout(function(){try{_fm.openPopup();}catch(_e){}},720);
+        if(_fm.openPopup) setTimeout(function(){try{if(activeCard===origIdx&&leafletMarkers[origIdx])leafletMarkers[origIdx].openPopup();}catch(_e){}},720);
       }
     }
   }catch(_e){}
 
-  document.getElementById('drawer-label').textContent=`${c.pref} / 小牧から${c._dist}km`;
+  document.getElementById('drawer-label').textContent=`${c.pref} / ${_olab()}から${c._dist}km`;
   document.getElementById('drawer-name').innerHTML=hlText(dvEsc(c.name.replace(/\n/g,' ')),_kwName());
   document.getElementById('drawer').classList.add('open');
   // PATCH:openDrawer-extras モバイルbackdrop表示
@@ -4765,7 +4775,7 @@ function openDrawer(origIdx){
         if(d.shape_text)c.shapeText=d.shape_text;
         if(d.research_json){try{LATEST_RESEARCH[_sbOin]=d.research_json;}catch(_e){}}
         if(d.precision_json){try{if(typeof PREC!=='undefined')PREC[_sbOin]=d.precision_json;}catch(_e){}}
-        if(d.we_machines||d.we_raw){try{if(typeof WE!=='undefined')WE[_sbOin]=Object.assign({},WE[_sbOin]||{},{machines:d.we_machines,raw:d.we_raw});}catch(_e){}}
+        if(d.we_machines||d.we_raw){try{if(typeof WE!=='undefined'&&WE&&WE[_sbOin])WE[_sbOin]=Object.assign({},WE[_sbOin]||{},{machines:d.we_machines,raw:d.we_raw});}catch(_e){}}
         if(d.note!=null)c.note=d.note;
         if(d.surface_json){try{SURF2_BY_MID[_sbOin]=d.surface_json;}catch(_e){}}
       }
@@ -4806,8 +4816,8 @@ function openCompareModal(){
     { label:'会社名',   fn: c => c.name.replace(/\n/g,'<br>') },
     { label:'所在地',   fn: c => c.pref + (c.addr ? '<br><span style="font-size:10px;color:var(--muted)">'+c.addr+'</span>' : '') },
     { label:'工程',     fn: c => c.cats.map(k=>'<span style="font-size:10px;padding:2px 6px;border-radius:3px;background:' + (CATEGORIES[k]?.color||'#3a86ff') + '20;color:' + (CATEGORIES[k]?.color||'#3a86ff') + ';margin:1px 2px;display:inline-block">' + (CATEGORIES[k]?.label||k) + '</span>').join('') },
-    { label:'設備MAX',  fn: c => (c.maxX||c.maxY||c.maxZ) ? (c.maxX||'?')+'×'+(c.maxY||'?')+'×'+(c.maxZ||'?')+'mm' : '<span style="color:var(--muted2)">—</span>' },
-    { label:'認証',     fn: c => { const v=c.cert||c.certStd||''; return v ? v.split(/[,、/／]+/).map(s=>s.trim()).filter(Boolean).map(s=>'<span class="cert-badge">'+s+'</span>').join('') : '<span style="color:var(--muted2)">—</span>'; } },
+    { label:'設備MAX',  fn: c => { const w=(typeof WE!=='undefined'&&WE&&isUnlocked)?WE[dvNorm(c.oin)]:null; c=Object.assign({},c,{maxX:c.maxX||(w&&w.mx),maxY:c.maxY||(w&&w.my),maxZ:c.maxZ||(w&&w.mz)}); return (c.maxX||c.maxY||c.maxZ) ? (c.maxX||'?')+'×'+(c.maxY||'?')+'×'+(c.maxZ||'?')+'mm' : '<span style="color:var(--muted2)">—</span>'; } },
+    { label:'認証',     fn: c => { const b=dvCertBadges(c); if(b) return b; if(typeof CERT!=='undefined'&&CERT&&CERT[dvNorm(c.oin)]) return '<span class="dv-cert c9100">JIS Q9100</span>'; const v=c.cert||c.certStd||''; return v ? v.split(/[,、/／]+/).map(s=>s.trim()).filter(Boolean).map(s=>'<span class="cert-badge">'+s+'</span>').join('') : '<span style="color:var(--muted2)">—</span>'; } },
     { label:'距離',     fn: c => { const dc=c._dist<50?'#39ff14':c._dist<100?'#ffd60a':c._dist<200?'#ff6b35':'#5a7090'; return '<span style="color:'+dc+'">'+c._dist+'km</span>'; } },
     { label:'公式HP',   fn: c => { const u=c.url||c.hp||''; return u ? '<a href="'+u+'" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-size:10px;word-break:break-all">'+u.replace(/^https?:\/\//,'').substring(0,40)+'</a>' : '<span style="color:var(--muted2)">—</span>'; } },
   ];
@@ -4884,14 +4894,14 @@ function _equipTeaser(c){
    規則: ×=判明能力を超過 / △=一部軸未収録or材料記載なし / ○=全指定軸が能力内。余裕%=最も厳しい軸。
    旋盤系(dia/len)はdia>=max(X,Y)・len>=Z。切削系はX/Y回転許容。材料はmaterials出典ベースで×断定はしない。 */
 function _ejv2State(){
-  function n(id){var v=parseFloat((document.getElementById(id)||{}).value);return (isFinite(v)&&v>0)?v:0;}
+  function n(id){var v=parseFloat(String((document.getElementById(id)||{}).value||'').normalize('NFKC').replace(/[,、\s]/g,''));return (isFinite(v)&&v>0)?v:0;}
   return {x:n('ejv2-x'),y:n('ejv2-y'),z:n('ejv2-z'),mat:((document.getElementById('ejv2-mat')||{}).value||'')};
 }
 function _ejv2Judge(d,S){
   if(!S||(!S.x&&!S.y&&!S.z&&!S.mat))return null;
   var sizeSpec=(S.x||S.y||S.z),margins=[],unknown=false,over=false;
   if(sizeSpec){
-    if(d.dia!=null||d.len!=null){
+    if((d.dia!=null||d.len!=null)&&((d.x==null&&d.y==null)||(/旋盤|旋削|ターニング/.test(d.proc||'')&&!/マシニング|MC/.test(d.proc||'')))){ /* 回転テーブル径を併記したマシニングセンタはXYZで判定する */
       var xy=Math.max(S.x||0,S.y||0);
       if(xy){ if(d.dia!=null){ if(xy>d.dia)over=true; else margins.push((d.dia-xy)/d.dia); } else unknown=true; }
       if(S.z){ var L=(d.len!=null?d.len:d.z); if(L!=null){ if(S.z>L)over=true; else margins.push((L-S.z)/L); } else unknown=true; }
@@ -4910,7 +4920,7 @@ function _ejv2Judge(d,S){
   if(S.mat){
     var ms=d.materials||[];
     if(!ms.length)matNote='材料データなし';
-    else if(ms.some(function(x){x=String(x);return x.indexOf(S.mat)>=0||S.mat.indexOf(x)>=0;}))matNote='ok';
+    else if(ms.some(function(x){x=String(x).trim();if(!x)return false;return x.indexOf(S.mat)>=0||S.mat.indexOf(x)>=0;}))matNote='ok';
     else matNote='材料記載なし';
   }
   var r={cls:'na',mark:'—',note:[],margin:null};
@@ -5171,7 +5181,7 @@ function renderDrawer(c){
         <div class="dist-num" style="color:${distColor}">${c._dist}<span style="font-size:12px;color:var(--muted)"> km</span></div>
       </div>
       <div class="dist-info">
-        <div><strong>小牧発</strong> 物流目安${dqBadge}</div>
+        <div><strong>${_olab()}発</strong> 物流目安${dqBadge}</div>
         <div>${logisticsCostHint(c._dist)}</div>
         <div style="color:var(--muted2);font-size:9px">直線距離（実路線は1.2〜1.4倍程度）</div>
       </div>
@@ -5718,10 +5728,11 @@ async function sendOtp(){
   if(!email||!email.includes('@')){if(errEl)errEl.textContent='メールアドレスを入力してください';return;}
   if(errEl)errEl.textContent='';
   const btn=document.querySelector('#pw-step-email .pw-btn');
+  if(btn&&btn.disabled)return; /* Enter連打による二重送信を防ぐ */
   if(btn){btn.disabled=true;btn.textContent='送信中…';}
-  const {error}=await _sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  let error;try{error=(await _sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}})).error;}catch(_e){error={message:''};}
   if(error){
-    if(errEl)errEl.textContent=error.message;
+    if(errEl)errEl.textContent=(error.status===429||/rate|seconds/i.test(error.message||''))?'送信の間隔が短すぎます。1分ほど待って再度お試しください':(/invalid.*email|email.*invalid/i.test(error.message||'')?'メールアドレスの形式を確認してください':'送信できませんでした。通信状況を確認し、時間をおいて再度お試しください');
     if(btn){btn.disabled=false;btn.textContent='認証コードを送信';}
   } else {
     _otpEmail=email;
@@ -5732,15 +5743,16 @@ async function sendOtp(){
   }
 }
 async function verifyOtp(){
-  const token=(document.getElementById('pw-otp-input')||{}).value||'';
+  const token=String((document.getElementById('pw-otp-input')||{}).value||'').normalize('NFKC').replace(/\D/g,'');
   const errEl=document.getElementById('pw-otp-error');
   if(token.length<6||token.length>8){if(errEl)errEl.textContent='コードを入力してください';return;}
   if(errEl)errEl.textContent='';
   const btn=document.querySelector('#pw-step-otp .pw-btn');
+  if(btn&&btn.disabled)return;
   if(btn){btn.disabled=true;btn.textContent='確認中…';}
-  const {error}=await _sb.auth.verifyOtp({email:_otpEmail,token,type:'email'});
+  let error;try{error=(await _sb.auth.verifyOtp({email:_otpEmail,token,type:'email'})).error;}catch(_e){error={message:''};}
   if(error){
-    if(errEl)errEl.textContent='コードが正しくありません（'+error.message+')';
+    if(errEl)errEl.textContent=error.message?'コードが正しくないか、有効期限が切れています':'確認できませんでした。通信状況を確認してください';
     if(btn){btn.disabled=false;btn.textContent='ログイン';}
   }
   // 成功時はonAuthStateChangeで自動処理
@@ -5760,6 +5772,7 @@ function unlockPrompt(){
     if(se)se.style.display='';if(so)so.style.display='none';
     var err=document.getElementById('pw-error');if(err)err.textContent='';
     var err2=document.getElementById('pw-otp-error');if(err2)err2.textContent='';
+    var _b1=document.querySelector('#pw-step-email .pw-btn'),_b2=document.querySelector('#pw-step-otp .pw-btn');if(_b1){_b1.disabled=false;_b1.textContent='認証コードを送信';}if(_b2){_b2.disabled=false;_b2.textContent='ログイン';}var _oi=document.getElementById('pw-otp-input');if(_oi)_oi.value='';
     setTimeout(function(){var i=document.getElementById('pw-email-input');if(i)i.focus();},60);
   }
 }
@@ -6063,7 +6076,7 @@ function toggleSelChip(field, key, el){
   el.classList.toggle('cat-on');
   onSelectorChange();
 }
-function toggleCertChip(key){
+function toggleSmCertChip(key){
   const el = document.querySelector(`[data-cert="${key}"]`);
   if(SELECTOR_STATE.certs.has(key)) SELECTOR_STATE.certs.delete(key);
   else SELECTOR_STATE.certs.add(key);
@@ -6342,8 +6355,8 @@ const getFilteredSorted_RAW = (function(){
 
 // 上書き: SELECTOR_STATE.active のときは結合
 const _origGetFilteredSorted = getFilteredSorted;
-getFilteredSorted = function(){
-  const base = _origGetFilteredSorted();
+getFilteredSorted = function(_qOv, _qeOv){
+  const base = _origGetFilteredSorted(_qOv, _qeOv);
   if(!SELECTOR_STATE.active) return base;
   if(selectorViewMode === 'filter'){
     // 絞り込みモード: マッチのみ返す
@@ -6636,7 +6649,7 @@ document.addEventListener('keydown', e=>{
     e.preventDefault();
     startTutorial(true);
   } else if(e.key==='s' || e.key==='S'){
-    if(typeof openSelectorModal === 'function') openSelectorModal();
+    var _bs=document.getElementById('btn-selector'); if(_bs) _bs.click(); /* 旧ウィザードは廃止し、現行の選定パネルを開く */
   }
 });
 
@@ -6776,7 +6789,7 @@ function wzRenderStep2(){
 
   let html = `
     <div class="wz-sec">
-      <div class="wz-sec-head">距離（小牧から）</div>
+      <div class="wz-sec-head">距離（${_olab()}から）</div>
       <div class="wz-dist-row">
         ${[50,100,200,2000].map(d=>{
           const lbl = d===2000?'全国':d+'km圏';
@@ -7174,6 +7187,7 @@ function quakeElapsed(timeStr) {
 const QUAKE_LS_KEY = 'quake_history';
 const QUAKE_LS_DAYS = 7;
 
+function _qScale(s){return ({10:'1',20:'2',30:'3',40:'4',45:'5弱',46:'5弱以上',50:'5強',55:'6弱',60:'6強',70:'7'})[s]||'不明';}
 function _quakeTimeMs(timeStr) {
   if (!timeStr) return 0;
   var m = timeStr.match(/(\d{4})\/(\d{2})\/(\d{2})\s(\d{2}):(\d{2})/);
@@ -7243,7 +7257,7 @@ function _buildQuakeItemLayer(q) {
   var depth = hy.depth != null ? hy.depth : '不明';
   var name = hy.name || '震源地不明';
   var maxScale = (q.earthquake && q.earthquake.maxScale != null) ? q.earthquake.maxScale : -1;
-  var scaleLabel = maxScale === -1 ? '不明' : (maxScale / 10).toFixed(1);
+  var scaleLabel = _qScale(maxScale);
   var timeStr = q.earthquake && q.earthquake.time ? q.earthquake.time : (q.time || '');
   var elapsed = quakeElapsed(timeStr);
   var timeDisp = timeStr ? timeStr.replace(/(\d{4})\/(\d{2})\/(\d{2})\s(\d{2}:\d{2}).*/, '$1-$2-$3 $4') : '';
@@ -7334,11 +7348,15 @@ async function fetchQuakeData() {
     var data = raw.filter(function(q) {
       var hy = q.earthquake && q.earthquake.hypocenter;
       return hy && hy.magnitude >= 4.5;
-    }).slice(0, 30);
+    }).slice(0, 20);
     saveQuakeHistory(raw);
+    var _qk = function(q){ return (q.earthquake&&q.earthquake.time)||q.time||''; };
+    var _keep = {}; selectedQuakeSet.forEach(function(i){ if(quakeData[i]) _keep[_qk(quakeData[i])] = 1; }); /* 1分ごとの更新で選択を失わない */
     clearQuakeLayers();
+    if(!quakeMode) return;
     quakeData = data;
     quakeItemLayers = data.map(function(q){ return _buildQuakeItemLayer(q); });
+    data.forEach(function(q,i){ if(_keep[_qk(q)]){ selectedQuakeSet.add(i); _showQuakeIdx(i); } });
     _renderQuakePanel(data);
   } catch(e) {
     console.error('地震API取得失敗', e);
@@ -7364,7 +7382,7 @@ function _renderQuakePanel(data) {
     var name = (hy && hy.name) || '震源地不明';
     var mag = (hy && hy.magnitude > 0) ? 'M' + hy.magnitude : 'M不明';
     var maxScale = (q.earthquake && q.earthquake.maxScale != null) ? q.earthquake.maxScale : -1;
-    var scaleLabel = maxScale === -1 ? '不明' : (maxScale / 10).toFixed(1);
+    var scaleLabel = _qScale(maxScale);
     var timeStr = q.earthquake && q.earthquake.time ? q.earthquake.time : (q.time || '');
     var timeDisp = timeStr ? timeStr.replace(/(\d{4})\/(\d{2})\/(\d{2})\s(\d{2}:\d{2}).*/, '$1-$2-$3 $4') : '';
     var elapsed = quakeElapsed(timeStr);
@@ -7418,7 +7436,7 @@ fetch('./manufacturers_slim.json')
   .then(r => { if(!r.ok) throw new Error('manufacturers_slim.json HTTP ' + r.status); return r.json(); })
   .then(data => {
     companies = data.filter(c => !c.dup_of); /* dup_of=二重採番の従OIN(r52確定)を地図から抑制。データは温存 */
-    companies.forEach(c => { c._dist = Math.round(haversineKm(KOMAKI.lat, KOMAKI.lng, c.lat, c.lng)); });
+    companies.forEach(c => { c._dist = Math.round(haversineKm(ORIGIN.lat, ORIGIN.lng, c.lat, c.lng)); });
     // 設備サイドカー2種を上書きマージ（小ファイル再アップだけで反映＝HTML再生成不要）。
     // equip_text_by_oin.json=表示用要約 / equip_devices_by_oin.json=機種別構造化(正本)。失敗しても非致命。
     return Promise.all([
@@ -7442,13 +7460,14 @@ fetch('./manufacturers_slim.json')
     initLegend();
     updateEquipCounts();
     applyFilters();
+    if(window._woRefreshIfOpen)window._woRefreshIfOpen(); /* 会社一覧より先に判定した結果を破棄し、再計算する */
     try{if(typeof mmRestore==='function')mmRestore();}catch(_e){}
     setTimeout(()=>startTutorial(false), 600);
     /* deep-link: capability_map等から #oin=<OIN> で該当社のドロワーを開く（2026-06-14追加） */
     (function(){
       function focusFromHash(){
         try{
-          var m=(location.hash||'').match(/oin=([0-9.]+)/); if(!m) return;
+          var m=(location.hash||'').match(/oin=([\w.\-]+)/); if(!m) return;
           var target=dvNorm(m[1]);
           var idx=companies.findIndex(function(c){return dvNorm(c.oin)===target;});
           if(idx<0) return;
@@ -7658,12 +7677,28 @@ var C_PHASE={'鍛造':'一次成形','鋳造':'一次成形','プレス成形':'
 
 function _safeUrl(u){u=String(u||'').trim();if(!/^https?:\/\//i.test(u))return '#';return u.replace(/"/g,'%22').replace(/'/g,'%27').replace(/</g,'%3C').replace(/>/g,'%3E');}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-function pcount(w){var d=PI&&PI[w];return d?(d.count||(d.makers?d.makers.length:0)):0;}
+function pcount(w){var d=PI&&PI[w];return d&&d.makers?pmakers(w).length:0;}
 function normOin(o){return String(o).replace(/\.0+$/,'');}
-function pmakers(w){var d=PI&&PI[w];return d&&d.makers?d.makers.map(function(m){return {oin:normOin(m.oin),name:m.name};}):[];}
+function pmakers(w){var d=PI&&PI[w];return d&&d.makers?d.makers.map(function(m){return {oin:normOin(m.oin),name:m.name};}).filter(function(m){return !companies.length||!!coIdx()[m.oin];}):[];} /* 地図に無い重複登録は数えない */
+function _procMakers(w,pf){
+ var mk=pmakers(w),cat=PROC_TO_CAT[w],sc=cat&&PROC_SCALES[cat],mn=(pf&&pf!=='all'&&sc&&sc.tierMin&&sc.tierMin[pf])||0;
+ if(!mn)return mk;
+ return mk.filter(function(m){var pd=PREC[m.oin],t=(pd&&pd.proc_tiers&&pd.proc_tiers[cat]&&pd.proc_tiers[cat].tier)||(pd&&pd.overall_tier)||'不明';return (TIER_RANK_P[t]||0)>=mn;});
+}
+var _selKey;
+function _setSel(a){var l=a?a.map(function(x){return normOin(x);}):null,k=l?l.slice().sort().join():'-';if(k===_selKey&&(window.selOinSet!=null)===!!l)return;_selKey=k;window.selOinSet=l?new Set(l):null;if(typeof applyFilters==='function')applyFilters();}
+/* 選定中の会社の集合は本関数だけが決める。null=未選択(全社表示)、空の集合=該当なし(0社表示) */
+function _syncSel(){
+ if(woSw==='s'){_setSel(skRes().filter(function(x){return x.d.mid;}).map(function(x){return skKey(x.d.mid);}));return;}
+ if(mode==='a')_setSel(aLast?aLast.filter(function(r){return r.j.mark==='○'||r.j.mark==='△';}).map(function(r){return r.oin;}):null);
+ else if(mode==='b')_setSel(curProc?_procMakers(curProc,curPrecFilter).map(function(m){return m.oin;}):null);
+ else if(mode==='c')_setSel(cProc?pmakers(cProc).map(function(m){return m.oin;}):null);
+ else _setSel(_sfSel);
+}
+var _sfSel=null;
 
 var fb=document.getElementById('wo-fab');
-fb.onclick=function(){var p=document.getElementById('wo-panel');var opening=p.style.display==='none';p.style.display=(opening?'block':'none');if(opening){window.selOinSet=null;if(typeof applyFilters==='function')applyFilters();}};
+fb.onclick=function(){var p=document.getElementById('wo-panel');var opening=p.style.display==='none';p.style.display=(opening?'block':'none');if(opening&&window._woRefreshOnOpen)window._woRefreshOnOpen();if(typeof applyFilters==='function')applyFilters();};
 document.getElementById('wo-close').onclick=function(){var p=document.getElementById('wo-panel');if(p.classList.contains('wo-big')){setBig(false);return;}p.style.display='none';if(typeof applyFilters==='function')applyFilters();};
 
 Array.prototype.forEach.call(document.querySelectorAll('.wo-tab'),function(t){t.onclick=function(){setMode(t.getAttribute('data-mode'));};});
@@ -7676,7 +7711,8 @@ function setMode(m){
  document.getElementById('wo-mode-c').style.display=(m==='c'?'block':'none');
  document.getElementById('wo-mode-d').style.display=(m==='d'?'block':'none');
  if(m==='a')buildA();else if(m==='b')build();else if(m==='c')buildC();else buildD();
- if(m!=='d')applyView(m);
+ if(m!=='d')applyView(m);else document.getElementById('wo-panel').classList.remove('wo-wide');
+ _syncSel();
 }
 
 
@@ -7735,7 +7771,7 @@ function buildS(){
  Array.prototype.forEach.call(host.querySelectorAll('.sk-ex'),function(e){e.onclick=function(){e.closest('.sk-row').classList.toggle('open');};});
  document.getElementById('sk-reset').onclick=function(){skS={f:{},sub:{},m:{},h:{},t:{'素材':1,'素形材':1},v:skS.v};buildS();};
  document.getElementById('sk-csv').onclick=function(){var q=function(s){return '"'+String(s==null?'':s).replace(/"/g,'""')+'"';};var rows=[['判定','社名','都道府県','区分','作り方','細分','材質','自社熱処理','最大サイズ','9100登録範囲'].map(q).join(',')].concat(skRes().map(function(x){var d=x.d;return [x.j==='o'?'○':'△',d.n,d.p,d.t,d.f.join('/'),d.sub.join('/'),d.m.join('/'),d.h.join('/')||d.hn||'',d.sz||'',d.sc||''].map(q).join(',');}));var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv'}));a.download='素材メーカー選定.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},500);};
- try{window.selOinSet=R.length?new Set(R.map(function(x){return skKey(x.d.mid);})):null;if(typeof applyFilters==='function')applyFilters();}catch(_e){}
+ _syncSel();
 }
 function setSw(v){
  woSw=v;Array.prototype.forEach.call(document.querySelectorAll('#wo-sw button'),function(b){b.className=(b.getAttribute('data-sw')===v?'on':'');});
@@ -7743,7 +7779,7 @@ function setSw(v){
  ['a','b','c','d'].forEach(function(m){var e=document.getElementById('wo-mode-'+m);if(e&&isS)e.style.display='none';});
  var csv=document.getElementById('wo-csv');if(csv&&csv.parentNode)csv.parentNode.style.display=isS?'none':'flex';
  var s=document.getElementById('wo-mode-s');if(s)s.style.display=isS?'block':'none';
- if(isS){buildS();}else{document.getElementById('wo-panel').classList.remove('wo-wide');window.selOinSet=null;setMode(mode||'a');}
+ if(isS){buildS();}else{document.getElementById('wo-panel').classList.remove('wo-wide');setMode(mode||'a');}
 }
 Array.prototype.forEach.call(document.querySelectorAll('#wo-sw button'),function(b){b.onclick=function(){setSw(b.getAttribute('data-sw'));};});
 function _skReset(){if(woSw!=='s')return;woSw='k';Array.prototype.forEach.call(document.querySelectorAll('#wo-sw button'),function(b){b.className=(b.getAttribute('data-sw')==='k'?'on':'');});var tabs=document.querySelector('#wo-panel .wo-tabs');if(tabs)tabs.style.display='';var csv=document.getElementById('wo-csv');if(csv&&csv.parentNode)csv.parentNode.style.display='flex';var s=document.getElementById('wo-mode-s');if(s)s.style.display='none';document.getElementById('wo-panel').classList.remove('wo-wide');}
@@ -7884,7 +7920,7 @@ function sfCard(s,res){
   '<div class="sf-why"><b>根拠:</b> '+res.reasons.join(' / ')+(res.warns.length?' ｜ <span class="sf-wn">注意: '+res.warns.join(' / ')+'</span>':'')+
   '<br>'+sfSize(s)+'</div></div>';
 }
-function sfHi(oins){try{window.selOinSet=oins&&oins.length?new Set(oins.map(String)):null;if(typeof applyFilters==='function')applyFilters();}catch(_e){}}
+function sfHi(oins){_sfSel=oins?oins.map(String):null;if(mode==='d'&&woSw!=='s')_syncSel();}
 function sfClick(host){Array.prototype.forEach.call(host.querySelectorAll('.sf-nm[data-oin]'),function(el){el.onclick=function(){flyToOin(el.getAttribute('data-oin'));};});}
 function sfOpt(arr){return arr.map(function(a){return '<option value="'+a[0]+'">'+a[1]+'</option>';}).join('');}
 function sfRun1(){
@@ -7942,7 +7978,7 @@ function sfRenderBody(){
   sfHi(null);return;
  }
  if(SURF_STATE!=='ready'){host.innerHTML='<div class="sf-cnt">表面処理データを読み込み中…</div>';loadSurf(function(){if(mode==='d')sfRenderBody();});return;}
- host.innerHTML=sfForm();
+ sfHi(null);host.innerHTML=sfForm();
  if(sfMode===1){if(sfPreset){var e=document.getElementById('sf1p');if(e)e.value=sfPreset;sfPreset=null;}sfRun1();}
 }
 function sfSetMode(m){sfMode=m;Array.prototype.forEach.call(document.querySelectorAll('#sf-subtabs .sf-st'),function(b){b.className='sf-st'+(parseInt(b.getAttribute('data-sf'),10)===m?' on':'');});sfRenderBody();}
@@ -7960,14 +7996,15 @@ Promise.all([
  fetch('b_presets.json').then(function(r){return r.json();}).catch(function(){return{};}),
  fetch('cert_by_oin.json').then(function(r){return r.json();}).catch(function(){return{};}),
  fetch('precision_by_oin.json').then(function(r){return r.json();}).catch(function(){return{};})
-]).then(function(a){WE=a[0];PI=a[1];BP=(a[2]&&a[2].presets)||a[2]||{};CERT=a[3]||{};PREC=a[4]||{};setMode('a');});
+]).then(function(a){WE=a[0];PI=a[1];BP=(a[2]&&a[2].presets)||a[2]||{};CERT=a[3]||{};PREC=a[4]||{};window.WE=WE;window.PREC=PREC;window.CERT=CERT;setMode('a');if(typeof filterWork!=='undefined'&&filterWork.on&&typeof applyFilters==='function')applyFilters();});
 function chips(id,arr,cur,fn){var el=document.getElementById(id);el.innerHTML='';arr.forEach(function(v){var b=document.createElement('button');b.className='wo-chip'+(v===cur?' on':'');b.textContent=v;b.onclick=function(){fn(v);};el.appendChild(b);});}
 
 /* ===== マトリクス表示（縦リスト⇄マトリクス切替・2026-06-02統合） ===== */
 var matView={a:'list',b:'list',c:'list'};
 var _coIdx=null;
 function coIdx(){
- if(_coIdx)return _coIdx;_coIdx={};
+ if(_coIdx)return _coIdx;if(typeof companies==='undefined'||!companies.length)return {}; /* 会社一覧の読込前に空のまま固定しない */
+ _coIdx={};
  try{if(typeof companies!=='undefined'&&companies){for(var i=0;i<companies.length;i++){var c=companies[i];if(c&&c.oin!=null){var k=normOin(c.oin);if(!(k in _coIdx))_coIdx[k]={c:c,idx:i};}}}}catch(e){}
  return _coIdx;
 }
@@ -8001,7 +8038,7 @@ function matrixProcHTML(cols){
  var show=rows.slice(0,400);
  var h='<div class="wo-mtools"><label><input type="checkbox" class="wo-hx"'+(panelHasHidex()?' checked':'')+'> ×を非表示</label><span class="sc">表示 <b>'+rows.length+'</b> 社 / 工程 '+cols.length+'列'+(rows.length>400?'（上位400社）':'')+'</span></div>';
  h+='<div class="wo-mbox"><table class="wo-mt"><thead><tr><th class="stick">メーカー（'+rows.length+'社）</th>';
- cols.forEach(function(w){var c=pcount(w),bn=(c>0&&c<20);h+='<th class="'+(bn?'bn':'')+(curProc===w?' selcol':'')+'" data-w="'+esc(w)+'" title="クリックでこの工程の対応社を地図にハイライト">'+esc(w)+(bn?'<span class="wo-bnbadge">少</span>':'')+'<span class="pc">'+c+'社'+(C_PHASE[w]?' · '+C_PHASE[w]:'')+'</span></th>';});
+ cols.forEach(function(w){var c=pcount(w),bn=(c>0&&c<20);h+='<th class="'+(bn?'bn':'')+((mode==='c'?cProc:curProc)===w?' selcol':'')+'" data-w="'+esc(w)+'" title="クリックでこの工程の対応社を地図にハイライト">'+esc(w)+(bn?'<span class="wo-bnbadge">少</span>':'')+'<span class="pc">'+c+'社'+(C_PHASE[w]?' · '+C_PHASE[w]:'')+'</span></th>';});
  h+='<th>カバー率</th></tr></thead><tbody>';
  if(!show.length){h+='<tr><td class="wo-empty" colspan="'+(cols.length+2)+'">該当メーカーなし</td></tr>';}
  show.forEach(function(r){var full=r.n===cols.length;var bdg='';if(r.m.q)bdg+='<span class="wo-bdg wo-b9100">9100</span>';if(r.m.nd)bdg+='<span class="wo-bdg wo-bnad">Nadcap</span>';
@@ -8017,8 +8054,8 @@ function matrixProcHTML(cols){
 function matrixA_HTML(){
  var rows=aLast||[];
  var h='<div class="wo-mtools"><span class="sc">表示 <b>'+rows.length+'</b> 社 ／ 寸法判定（上位'+Math.min(rows.length,400)+'）</span></div>';
- h+='<div class="wo-mbox"><table class="wo-mt"><thead><tr><th class="stick">メーカー（'+rows.length+'社）</th><th>判定</th><th>最大対応寸法</th><th>小牧</th></tr></thead><tbody>';
- if(!rows.length){h+='<tr><td class="wo-empty" colspan="4">寸法を入力してください</td></tr>';}
+ h+='<div class="wo-mbox"><table class="wo-mt"><thead><tr><th class="stick">メーカー（'+rows.length+'社）</th><th>判定</th><th>最大対応寸法</th><th>'+esc(_olab())+'</th></tr></thead><tbody>';
+ if(!rows.length){h+='<tr><td class="wo-empty" colspan="4">'+(aLast?'該当する会社はありません':'寸法をすべて入力してください')+'</td></tr>';}
  var cm={'○':'#39ff14','△':'#ffb300','×':'#f09595'};
  rows.slice(0,400).forEach(function(r){var mi=makerInfo(String(r.oin),r.name);var bdg='';if(mi.q)bdg+='<span class="wo-bdg wo-b9100">9100</span>';if(mi.nd)bdg+='<span class="wo-bdg wo-bnad">Nadcap</span>';
   h+='<tr><td class="stick"><div class="wo-mk" data-oin="'+esc(String(r.oin))+'">'+esc(mi.n||r.name)+'</div><div class="wo-meta"><span class="wo-pref">'+esc(mi.p||'?')+'</span><span class="wo-km" style="color:'+kmColor(r.km)+'">'+(r.km!=null?r.km+'km':'—')+'</span>'+bdg+'</div></td>'+
@@ -8096,7 +8133,7 @@ function buildA(){
 }
 /* ③材料適合注記・④公差→設備精度tier変換 (2026-06-10) */
 var _A_MATRX={
- 'アルミ':/アルミ|ジュラルミン|A[2567]0\d{2}|aluminum|aluminium/i,
+ 'アルミ':/アルミ(?!ナ)|ジュラルミン|A[2567]0\d{2}|aluminum|aluminium/i,
  'マグネシウム':/マグネシウム|Mg合金|AZ31|AZ61|AZ91|AM60|ZK60|WE43|magnesium/i,
  'ステンレス':/ステンレス|SUS\d*|stainless/i,
  'チタン':/チタン|titanium|Ti-?6/i,
@@ -8135,7 +8172,7 @@ var _A_MCTXT=/マシニング|MC|旋盤|フライス|研削|放電|ワイヤ|中
 var _A_LATHETXT=/旋盤|ターニング|turning|lathe|複合加工機/i;
 var _aCompByOin=null;
 function _aComp(oin){
- if(!_aCompByOin){_aCompByOin={};(typeof companies!=='undefined'?companies:[]).forEach(function(c){_aCompByOin[String(c.oin).replace(/\.0+$/,'')]=c;});}
+ if(!_aCompByOin){if(typeof companies==='undefined'||!companies.length)return null;_aCompByOin={};(typeof companies!=='undefined'?companies:[]).forEach(function(c){_aCompByOin[String(c.oin).replace(/\.0+$/,'')]=c;});}
  return _aCompByOin[String(oin).replace(/\.0+$/,'')]||null;
 }
 function _aNum(x){var n=parseFloat(x);return (isFinite(n)&&n>0)?n:0;}
@@ -8150,8 +8187,9 @@ function _aDevs(oin,fam){
  var out=[];
  (v.devices||[]).forEach(function(d){
   var p=String(d.proc||'');
-  var cls=_A_TURN.test(p)?'turn':((_A_MILL.test(p)||_A_EDM.test(p))?'mill':null);
-  if(cls===fam)out.push(d);
+  if(/測定|検査|パンチ|レーザ/.test(p))return; /* 測定機・板金機は切削の判定に使わない */
+  var t=_A_TURN.test(p),m=t?/マシニング|MC/.test(p):(_A_MILL.test(p)||_A_EDM.test(p)); /* 旋削機能付きマシニングセンタは双方の対象とする */
+  if(fam==='turn'?t:m)out.push(d);
  });
  return out;
 }
@@ -8283,9 +8321,11 @@ function evalA(){
  if(!WE){return;}
  // 精度フィルターUI描画
  renderAPrecFilter();
+ if((aShape==='角'?[aDim.X,aDim.Y,aDim.Z]:[aDim.D,aDim.L]).some(function(v){return !(v>0);})){aLast=null;document.getElementById('wo-a-summary').textContent='';document.getElementById('wo-a-results').innerHTML='<div style="color:#7a8aa0;font-size:12px">'+(aShape==='角'?'X・Y・Z':'φ・L')+'をすべて入力してください</div>';if(mode==='a')_syncSel();refreshMatrix('a');return;}
  var order={'○':0,'△':1,'×':2},rows=[];
  for(var oin in WE){if(!WE.hasOwnProperty(oin))continue;var c=WE[oin];
   if(aShape==='角'&&c.nonmc)continue;
+  if(companies.length&&!coIdx()[normOin(oin)])continue;
   var j=judgeA(c,oin);
   if(j.hidden)continue;
   if(j.mark==='×'&&j.skip)continue;
@@ -8307,7 +8347,7 @@ function evalA(){
  var hasPrecData=Object.keys(PREC).length>0;
   var TIER_COLOR={'超精密':'#5ab4ff','精密':'#4dd4ac','一般精密':'#ffb347','一般':'#9aa0a8','不明':'#666'};
   var TIER_BG={'超精密':'rgba(90,180,255,0.18)','精密':'rgba(77,212,172,0.18)','一般精密':'rgba(255,179,71,0.18)','一般':'rgba(154,160,168,0.14)','不明':'rgba(100,100,100,0.1)'};
- var h='<table class="wo-jt"><tr style="color:#7a8aa0;font-size:11px"><td style="width:26px">判定</td><td>企業名 / 精度</td><td style="width:110px">最大対応寸法</td><td style="width:38px;text-align:right">小牧</td></tr>';
+ var h='<table class="wo-jt"><tr style="color:#7a8aa0;font-size:11px"><td style="width:26px">判定</td><td>企業名 / 精度</td><td style="width:110px">最大対応寸法</td><td style="width:38px;text-align:right">'+esc(_olab())+'</td></tr>';
  top.forEach(function(r){
   var precInline='';
   if(hasPrecData){
@@ -8340,14 +8380,12 @@ function evalA(){
    '<td style="text-align:right;color:#7a8aa0;vertical-align:top">'+(r.km!=null?r.km+'km':'—')+'</td></tr>';
  });
  h+='</table>';
- if(!rows.length)h='<div style="color:#7a8aa0;font-size:11px">寸法を入力してください</div>';
+ if(!rows.length)h='<div style="color:#7a8aa0;font-size:12px">該当する会社はありません</div>';
  document.getElementById('wo-a-results').innerHTML=h;
  if(typeof isUnlocked!=='undefined' && !isUnlocked) lockResultRows(document.getElementById('wo-a-results'),'table tr',6,5);
  var n={ok:0,wn:0,ng:0};rows.forEach(function(r){n[r.j.cls]++;});
  document.getElementById('wo-a-summary').innerHTML='<span style="color:#5dcaa5">○'+n.ok+'</span> ／ <span style="color:#ffb300">△'+n.wn+'</span> ／ <span style="color:#f09595">×'+n.ng+'</span>（全'+rows.length+'社中・上位60社表示）';
- var hset=new Set();rows.forEach(function(r){if(r.j.mark==='○'||r.j.mark==='△')hset.add(String(r.oin));});
- window.selOinSet=hset.size?hset:null;curProc=null;
- if(typeof applyFilters==='function')applyFilters();
+ if(mode==='a')_syncSel();
  refreshMatrix('a');
 }
 function renderAPrecFilter(){
@@ -8384,14 +8422,7 @@ function renderAPrecFilter(){
  var ti=el.querySelector('#wo-a-tol');
  if(ti){ti.oninput=function(){aTol=_woNum(ti.value);aPrecFilter=_aTolFilter(aTol);evalA();};ti.onblur=function(){var h=_woHalf(ti.value);if(h!==ti.value)ti.value=h;};}
 }
-function kmOf(oin){
- try{
-  if(typeof companies!=='undefined'&&companies&&companies.length){
-   for(var i=0;i<companies.length;i++){if(String(companies[i].oin)===String(oin)&&typeof companies[i]._dist==='number')return companies[i]._dist;}
-  }
- }catch(e){}
- return null;
-}
+function kmOf(oin){var e=coIdx()[normOin(oin)];return e&&typeof e.c._dist==='number'?e.c._dist:null;}
 function build(){
  chips('wo-mat',MATS,curMat,function(v){curMat=v;curProc=null;curPrecFilter='all';var pi=document.getElementById('wo-prec-info');if(pi){pi.style.display='none';pi.innerHTML='';}build();});
  chips('wo-shp',SHPS,curShp,function(v){curShp=v;curProc=null;curPrecFilter='all';var pi=document.getElementById('wo-prec-info');if(pi){pi.style.display='none';pi.innerHTML='';}build();});
@@ -8426,26 +8457,13 @@ function build(){
     Array.prototype.forEach.call(pi.querySelectorAll('[data-pf2]'),function(btn){
      btn.onclick=function(){
       curPrecFilter=btn.getAttribute('data-pf2');
-      buildPrecResults(_cat,_sc,curProc,curPrecFilter);
-      var _minR=(_sc.tierMin&&_sc.tierMin[curPrecFilter])||0;
-      var _mk=pmakers(curProc);
-      if(_minR>0){
-       window.selOinSet=new Set(_mk.filter(function(m){
-        var _oin=String(m.oin).replace(/\.0+$/,'');
-        var _pd=PREC[_oin];
-        var _t=(_pd&&_pd.proc_tiers&&_pd.proc_tiers[_cat]&&_pd.proc_tiers[_cat].tier)||(_pd&&_pd.overall_tier)||'不明';
-        return (TIER_RANK_P[_t]||0)>=_minR;
-       }).map(function(m){return String(m.oin);}));
-      }else{
-       window.selOinSet=new Set(_mk.map(function(m){return String(m.oin);}));
-      }
-      if(typeof applyFilters==='function')applyFilters();
       build();
      };
     });
-   }else if(typeof PRESS_PROCS!=='undefined'&&PRESS_PROCS[curProc]){pi.style.display='none';pi.innerHTML='';buildPressResults(curProc,'wo-prec-results');}else{pi.style.display='none';pi.innerHTML='';var _pr0=document.getElementById('wo-prec-results');if(_pr0){_pr0.style.display='none';_pr0.innerHTML='';}}
+   }else if(typeof PRESS_PROCS!=='undefined'&&PRESS_PROCS[curProc]){pi.style.display='none';pi.innerHTML='';buildPressResults(curProc,'wo-prec-results');}else{pi.style.display='none';pi.innerHTML='';buildProcList(curProc,'wo-prec-results');}
   }else{pi.style.display='none';pi.innerHTML='';var pr=document.getElementById('wo-prec-results');if(pr){pr.style.display='none';pr.innerHTML='';} }
  }
+ if(mode==='b')_syncSel();
 }
 
 /* ===== 工程別精度スケール表示 ===== */
@@ -8649,6 +8667,14 @@ function renderPrecInfo(procName){
  });
  renderPrecResults(procName);
 }
+function buildProcList(w,id){
+ var el=document.getElementById(id);if(!el)return;
+ var rows=pmakers(w).map(function(m){var i=makerInfo(m.oin,m.name);return {o:m.oin,n:i.n,p:i.p,d:i.d};}).sort(function(a,b){return (a.d==null?9e9:a.d)-(b.d==null?9e9:b.d);});
+ el.innerHTML='<div style="font-size:12px;color:#8a9ab0;margin-bottom:6px">'+rows.length+'社（'+esc(w)+'）</div><table class="wo-jt">'+rows.map(function(r){return '<tr><td><div class="wo-mk" data-oin="'+esc(r.o)+'" style="font-weight:bold;cursor:pointer">'+esc(r.n)+((CERT&&CERT[r.o])?'<span class="c9100" style="font-size:10px;border-radius:6px;padding:1px 5px;margin-left:4px">9100</span>':'')+'</div><div style="font-size:10px;color:#7a8aa0">'+esc(r.p)+'</div></td><td style="text-align:right;color:#7a8aa0;width:60px">'+(r.d!=null?r.d+'km':'—')+'</td></tr>';}).join('')+'</table>';
+ el.style.display='block';
+ Array.prototype.forEach.call(el.querySelectorAll('.wo-mk'),function(x){x.onclick=function(){flyToOin(x.getAttribute('data-oin'));};});
+ if(typeof isUnlocked!=='undefined'&&!isUnlocked)lockResultRows(el,'table tr',5,5);
+}
 function renderPrecResults(procName){
  // mo-flowの各ステップに精度バッジ付与
  var cat=PROC_TO_CAT[procName]||null;
@@ -8665,14 +8691,6 @@ function renderPrecResults(procName){
   var rank=TIER_RANK_P[tier]||0;
   return rank>=minRank;
  });
- // selOinSetを精度フィルター後に絞り込む
- if(minRank>0){
-  window.selOinSet=new Set(filtered.map(function(m){return String(m.oin);}));
-  if(typeof applyFilters==='function')applyFilters();
- } else {
-  window.selOinSet=new Set(makers.map(function(m){return String(m.oin);}));
-  if(typeof applyFilters==='function')applyFilters();
- }
  // フロー表示件数を更新（count in badge）
  var flowEl=document.getElementById('wo-flow');
  if(!flowEl)return;
@@ -8684,9 +8702,7 @@ function renderPrecResults(procName){
 }
 function selectProc(w){
  if(!PI[w]){return;}
- curProc=w;curPrecFilter='all';
- window.selOinSet=new Set(pmakers(w).map(function(m){return String(m.oin);}));
- if(typeof applyFilters==='function')applyFilters();
+ if(curProc!==w)curPrecFilter='all';curProc=w;
  build();
  sfMaybeBridge(w);
 }
@@ -8694,7 +8710,7 @@ function selectProc(w){
 window.sfRun1=sfRun1;window.sfRun2=sfRun2;window.sfRun3=sfRun3;
 function sfShapeDims(){var s=document.getElementById('sf1shape');if(!s)return;var sh=s.value,el=document.getElementById('sf1dims');if(!el)return;var st='style="width:58px;min-width:0;padding:6px 6px"';if(sh==='kaku')el.innerHTML='<input id="sf1x" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="X" '+st+'>×<input id="sf1y" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Y" '+st+'>×<input id="sf1z" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Z" '+st+'><span style="font-size:10px;color:#8aa0b5">mm</span>';else if(sh==='maru')el.innerHTML='<input id="sf1dia" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="φ" '+st+'>×<input id="sf1len" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="L" '+st+'><span style="font-size:10px;color:#8aa0b5">mm</span>';else el.innerHTML='';}
 window.sfShapeDims=sfShapeDims;
-function sfReadPart(){var se=document.getElementById('sf1shape');var sh=se?se.value:'';function g(id){var e=document.getElementById(id);return e?(+e.value||0):0;}if(sh==='kaku'){var x=g('sf1x'),y=g('sf1y'),z=g('sf1z');return (x&&y&&z)?{shape:'kaku',x:x,y:y,z:z}:null;}if(sh==='maru'){var d=g('sf1dia'),l=g('sf1len');return (d&&l)?{shape:'maru',dia:d,len:l}:null;}return null;}
+function sfReadPart(){var se=document.getElementById('sf1shape');var sh=se?se.value:'';function g(id){var e=document.getElementById(id);return e?_woNum(e.value):0;}if(sh==='kaku'){var x=g('sf1x'),y=g('sf1y'),z=g('sf1z');return (x&&y&&z)?{shape:'kaku',x:x,y:y,z:z}:null;}if(sh==='maru'){var d=g('sf1dia'),l=g('sf1len');return (d&&l)?{shape:'maru',dia:d,len:l}:null;}return null;}
 function sfBridgeKey(w){return ({'めっき':'plate','アノダイズ処理':'anod','陽極酸化処理':'anod','化成処理':'conv','パシベート処理':'passiv','塗装':'paint','ショットピーニング':'peen','パーカー処理':'conv'})[w]||null;}
 function sfJump(key){sfMode=1;sfPreset=key;setMode('d');}
 window.sfJump=sfJump;
@@ -8715,8 +8731,9 @@ function sfMaybeBridge(w){
  flowEl.parentNode.insertBefore(div,flowEl.nextSibling);
 }
 
+function _ph(w){var v=PHORD[C_PHASE[w]];return v==null?9:v;}
 function buildC(){
- cPick.sort(function(a,b){return (PHORD[C_PHASE[a]]||9)-(PHORD[C_PHASE[b]]||9);});
+ cPick.sort(function(a,b){return _ph(a)-_ph(b);});
  var fh='';
  cPick.forEach(function(w){var c=pcount(w),bn=(c>0&&c<20),ph=C_PHASE[w]||'';
   fh+='<div class="wo-step'+(cProc===w?' on':'')+'" data-cw="'+esc(w)+'"><span class="wo-ph">'+ph+'</span><span class="wn">'+(bn?'● ':'')+w+'</span><span class="wc'+(bn?' wo-bn':'')+'">'+(c?c+'社':'—')+'</span><button class="wo-x" data-rm="'+esc(w)+'" title="外す">&#10005;</button></div>';
@@ -8729,36 +8746,45 @@ function buildC(){
   var mn=Math.min.apply(null,cPick.map(function(w){return pcount(w);}));
   rh='<div style="font-size:11px;color:#9fb2c8;line-height:1.5">工程をクリックすると、その工程の対応メーカーを地図にハイライトします。各工程の対応社数は上のとおり（最少 '+mn+'社）。足りない工程は別メーカーに振り分けてください。</div>';
  }
- document.getElementById('wo-c-result').innerHTML=rh;
+ if(cProc&&cPick.indexOf(cProc)<0)cProc=null;
+ document.getElementById('wo-c-result').innerHTML=rh;if(cProc)_cResult(cProc);
  Array.prototype.forEach.call(document.querySelectorAll('#wo-c-flow [data-rm]'),function(b){b.onclick=function(ev){ev.stopPropagation();cPick=cPick.filter(function(x){return x!==b.getAttribute('data-rm');});if(cProc&&cPick.indexOf(cProc)<0)cProc=null;buildC();};});
  Array.prototype.forEach.call(document.querySelectorAll('#wo-c-pal [data-add]'),function(b){b.onclick=function(){var w=b.getAttribute('data-add');if(cPick.indexOf(w)<0)cPick.push(w);buildC();};});
  Array.prototype.forEach.call(document.querySelectorAll('#wo-c-flow [data-cw]'),function(el){el.onclick=function(){selectCProc(el.getAttribute('data-cw'));};});
  refreshMatrix('c');
+ if(mode==='c')_syncSel();
 }
 function selectCProc(w){
  if(!PI[w]){return;}
- cProc=w;curProc=w;
- window.selOinSet=new Set(pmakers(w).map(function(m){return String(m.oin);}));
- if(typeof applyFilters==='function')applyFilters();
+ cProc=w;
  buildC();
+}
+function _cResult(w){
  // 選んだ工程の対応メーカーをC結果に表示（A/B同様）→お試し時はロック
  var _ccat=(typeof PROC_TO_CAT!=='undefined'&&PROC_TO_CAT[w])||w;
  var _csc=(typeof PROC_SCALES!=='undefined'&&PROC_SCALES[_ccat])||null;
+ if(!_csc&&!PRESS_PROCS[w]){buildProcList(w,'wo-c-result');return;}
  buildPrecResults(_ccat,_csc,w,'all','wo-c-result');
 }
-document.getElementById('wo-reset').onclick=function(){window.selOinSet=null;curProc=null;cProc=null;if(typeof applyFilters==='function')applyFilters();if(mode==='a')evalA();else if(mode==='b')build();else buildC();};
+document.getElementById('wo-reset').onclick=function(){aMat='不問';aPrecFilter='all';aTol=0;curPrecFilter='all';curProc=null;cProc=null;_sfSel=null;setMode(mode);};
 document.getElementById('wo-csv').onclick=function(){
  var rows,fname;
  if(mode==='a'){
   if(!aLast||!aLast.length){alert('寸法を入力してください');return;}
-  rows=[['oin','name','判定','最大対応寸法','小牧km']];
-  aLast.forEach(function(r){rows.push([r.oin,r.name,r.j.mark,r.j.label,(r.km!=null?r.km:'')]);});
+  rows=[['会社ID','社名','判定','最大対応寸法',_olab()+'からの距離km']];
+  aLast.forEach(function(r){rows.push([r.oin,makerInfo(normOin(r.oin),r.name).n,r.j.mark,r.j.label,(r.km!=null?r.km:'')]);});
   fname='dimension_match_'+aShape+'.csv';
  }else{
-  if(!curProc||!PI[curProc]){alert('工程をクリックして選んでください');return;}
-  rows=[['oin','name','工程']];
-  pmakers(curProc).forEach(function(m){rows.push([m.oin,m.name||'',curProc]);});
-  fname='process_makers_'+curProc.replace(/[\/\:*?"<>|]/g,'_')+'.csv';
+  if(mode==='d'){
+   if(!_sfSel||!_sfSel.length){alert('条件を選んで検索してください');return;}
+   rows=[['会社ID','社名','都道府県']];_sfSel.forEach(function(o){var i=makerInfo(normOin(o));rows.push([o,i.n,i.p]);});fname='surface_makers.csv';
+  }else{
+  var _pw=mode==='c'?cProc:curProc;
+  if(!_pw||!PI[_pw]){alert('工程をクリックして選んでください');return;}
+  rows=[['会社ID','社名','都道府県','工程']];
+  (mode==='c'?pmakers(_pw):_procMakers(_pw,curPrecFilter)).forEach(function(m){var i=makerInfo(m.oin,m.name);rows.push([m.oin,i.n,i.p,_pw]);});
+  fname='process_makers_'+_pw.replace(/[\/\:*?"<>|]/g,'_')+'.csv';
+  }
  }
  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
  var blob=new Blob(['﻿'+csv],{type:'text/csv'});
@@ -8767,11 +8793,16 @@ document.getElementById('wo-csv').onclick=function(){
 };
 /* RACE-FIX: loadEquipBulkSb完了後にWOパネルを再描画するためのフック。
    mode/evalA等はIIFEスコープ内のため、window経由で外部公開する。 */
+window._woWork=function(){var p=document.getElementById('wo-panel');return p.style.display==='block'&&mode==='a'&&woSw!=='s'?(aShape==='角'?{X:aDim.X,Y:aDim.Y,Z:aDim.Z}:{D:aDim.D,L:aDim.L}):null;};
+window._woRefreshOnOpen = function(){ if(window._woStale) window._woRefreshIfOpen(); else _syncSel(); };
+window._safeUrl=_safeUrl;window.flyToOin=flyToOin;
 window._woRefreshIfOpen = function(){
   var p=document.getElementById('wo-panel');
-  if(!p || p.style.display==='none' || !p.style.display) return;
+  if(!p || p.style.display==='none' || !p.style.display){ window._woStale=true; return; }
+  window._woStale=false;
   try{
-    if(mode==='a' && typeof evalA==='function') evalA();
+    if(woSw==='s') buildS();
+    else if(mode==='a' && typeof evalA==='function') evalA();
     else if(mode==='b' && typeof build==='function') build();
     else if(mode==='c' && typeof buildC==='function') buildC();
     /* BUGFIX 2026-07-31: mode='d'(表面処理)はcompanies_detail.surface_json=Supabase依存。
@@ -8850,7 +8881,7 @@ html.mm-pc #mm-pcback{display:block;position:fixed;right:10px;bottom:10px;z-inde
   function q(id){return document.getElementById(id);}
   function setNav(id){['mm-n-map','mm-n-list','mm-n-wo','mm-n-acct'].forEach(function(k){var b=q(k);if(b)b.classList.toggle('on',k===id);});}
   function invalidate(){try{if(typeof map!=='undefined'&&map&&map.invalidateSize)setTimeout(function(){map.invalidateSize();},80);}catch(e){}}
-  function closeAll(){H.classList.remove('mm-filter','mm-drawer','mm-wopeek');var w=q('wo-panel');if(w&&w.style.display!=='none'&&H.classList.contains('mm'))w.style.display='none';try{if(typeof closeDrawer==='function'&&q('drawer')&&q('drawer').classList.contains('open'))closeDrawer();}catch(e){}setNav('mm-n-map');}
+  function closeAll(){H.classList.remove('mm-filter','mm-drawer','mm-wopeek');var w=q('wo-panel');if(w&&w.style.display!=='none'&&H.classList.contains('mm')){w.style.display='none';try{applyFilters();}catch(e){}}try{if(typeof closeDrawer==='function'&&q('drawer')&&q('drawer').classList.contains('open'))closeDrawer();}catch(e){}setNav('mm-n-map');}
   function openFilter(tab){closeAll();try{if(typeof showFpTab==='function')showFpTab(tab||'filter');}catch(e){}H.classList.add('mm-filter');setNav(tab==='list'?'mm-n-list':'mm-n-map');}
   /* PC表示に切替（スマホでPC版を見たい場合） */
   function forcePC(on){try{if(on)localStorage.setItem(LS,'1');else localStorage.removeItem(LS);}catch(e){}location.reload();}
@@ -8865,7 +8896,7 @@ html.mm-pc #mm-pcback{display:block;position:fixed;right:10px;bottom:10px;z-inde
   q('mm-backdrop').onclick=closeAll;
   q('mm-n-map').onclick=closeAll;
   q('mm-n-list').onclick=function(){openFilter('list');};
-  q('mm-n-wo').onclick=function(){var w=q('wo-panel');if(!w)return;if(H.classList.contains('mm-wopeek')||w.style.display==='block'){H.classList.remove('mm-wopeek','mm-filter');try{if(q('drawer').classList.contains('open'))window.closeDrawer();}catch(e){}setNav('mm-n-wo');return;}closeAll();w.style.display='block';try{if(typeof setMode==='function')setMode('a');}catch(e){}setNav('mm-n-wo');try{if(typeof applyFilters==='function')applyFilters();}catch(e){}};
+  q('mm-n-wo').onclick=function(){var w=q('wo-panel');if(!w)return;if(H.classList.contains('mm-wopeek')||w.style.display==='block'){H.classList.remove('mm-wopeek','mm-filter');try{if(q('drawer').classList.contains('open'))window.closeDrawer();}catch(e){}setNav('mm-n-wo');return;}closeAll();w.style.display='block';try{if(window._woRefreshOnOpen)window._woRefreshOnOpen();}catch(e){}setNav('mm-n-wo');try{if(typeof applyFilters==='function')applyFilters();}catch(e){}};
   q('mm-n-acct').onclick=function(){if(typeof isUnlocked!=='undefined'&&isUnlocked){if(confirmLogout())try{_logout();}catch(e){}}else{try{unlockPrompt();}catch(e){}}};
   function confirmLogout(){var b=q('mm-acct-lab');if(b&&b.dataset.armed==='1'){return true;}if(b){b.dataset.armed='1';b.textContent='もう一度で退出';setTimeout(function(){b.dataset.armed='';syncAcct();},3000);}return false;}
   function syncAcct(){var b=q('mm-acct-lab');if(!b||b.dataset.armed==='1')return;b.textContent=(typeof isUnlocked!=='undefined'&&isUnlocked)?'ログイン中':'ログイン';}
@@ -8875,7 +8906,7 @@ html.mm-pc #mm-pcback{display:block;position:fixed;right:10px;bottom:10px;z-inde
   function syncCount(){if(sc&&mc)mc.textContent=sc.textContent;}
   if(sc){syncCount();try{new MutationObserver(syncCount).observe(sc,{childList:true,characterData:true,subtree:true});}catch(e){}}
   /* ドロワー：開いたらシート化、他のシートは閉じる */
-  if(typeof openDrawer==='function'){var _od=openDrawer;window.openDrawer=function(){H.classList.remove('mm-filter');var w=q('wo-panel');if(w&&!H.classList.contains('mm-wopeek'))w.style.display='none';var r=_od.apply(this,arguments);H.classList.add('mm-drawer');try{focusAbove(arguments[0]);}catch(e){}return r;};}
+  if(typeof openDrawer==='function'){var _od=openDrawer;window.openDrawer=function(){H.classList.remove('mm-filter');var w=q('wo-panel');if(w&&w.style.display==='block'&&!H.classList.contains('mm-wopeek')){w.style.display='none';try{applyFilters();}catch(e){}}var r=_od.apply(this,arguments);H.classList.add('mm-drawer');try{focusAbove(arguments[0]);}catch(e){}return r;};}
   /* 会社シート：選択ピンをシートの上の見える範囲の中央に置く */
   function navH(){var n=q('mm-nav');return n?n.offsetHeight:58;}
   function focusAbove(idx){if(H.classList.contains('mm-full'))return;if(typeof map==='undefined'||!map||typeof leafletMarkers==='undefined')return;var mk=leafletMarkers[idx];if(!mk||!mk.getLatLng)return;var z=Math.max(map.getZoom(),10),vh=window.innerHeight,sheetTop=vh-navH()-Math.round(vh*0.44),want=(96+sheetTop)/2,off=vh/2-want;var pt=map.project(mk.getLatLng(),z).add([0,off]);map.flyTo(map.unproject(pt,z),z,{duration:.7});try{if(window._mmRing)map.removeLayer(window._mmRing);window._mmRing=L.circleMarker(mk.getLatLng(),{radius:20,color:'#00d4ff',weight:3,fill:true,fillOpacity:.12,interactive:false,className:'mm-sel-ring'}).addTo(map);}catch(e){}}
