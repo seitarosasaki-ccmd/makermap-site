@@ -16,7 +16,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;transition:background .15s,border-color .15s}
 input,select,textarea{width:100%;height:44px;padding:0 12px;border:1px solid var(--fb);border-radius:8px;background:var(--fld);font-size:16px;font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s}
 @media(hover:hover){input:hover,select:hover{border-color:var(--mut)}button:hover{border-color:var(--mut)}}
-input:focus,select:focus{background:var(--sf);border-color:var(--st)}:focus-visible{outline:2px solid var(--st);outline-offset:1px}
+input:focus,select:focus{background-color:var(--sf);border-color:var(--st)}:focus-visible{outline:2px solid var(--st);outline-offset:1px}
 input::placeholder{color:var(--mut);opacity:.75}textarea{height:auto;padding:10px 12px}
 select{appearance:none;padding-right:26px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 15px) 19px,calc(100% - 10px) 19px;background-repeat:no-repeat}
 option{background:var(--sf);color:var(--ink)}
@@ -24,6 +24,9 @@ label{position:relative;display:flex;flex-direction:column;justify-content:flex-
 label[data-u]::after{content:attr(data-u);position:absolute;right:11px;bottom:0;line-height:44px;font-size:13px;color:var(--mut);pointer-events:none}label[data-u] input{padding-right:calc(18px + var(--uw)*1ch)}
 .g{display:grid;gap:12px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:620px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gx{grid-template-columns:repeat(6,minmax(0,1fr))!important}.gx>label{grid-column:span var(--m,3)}@media(min-width:620px){.gx>label{grid-column:span var(--s,3)}}
+#bkm{background:var(--p);color:var(--pi);padding:2px 20px 20px;margin-top:10px}#bkm #bkw{border:0;margin:0}
+#vd{background:color-mix(in srgb,var(--sf) 82%,transparent);border-radius:6px;padding:1px 7px;margin-left:-7px;max-width:calc(100% - 12px);width:fit-content}
 </style></head><body>
 <style>
 #top{background:var(--p);color:var(--pi);display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:58px}
@@ -81,15 +84,15 @@ details.card{padding-block:0}summary{cursor:pointer;list-style:none;padding:17px
 #rep{display:none}
 @media print{@page{size:A4;margin:14mm}:root{color-scheme:light!important}body{background:#fff;color:#111;font-size:10.5pt}#top,#app,#bar,#toast{display:none!important}#rep{display:block}#rep h1{font-size:16pt}#rep h2{font-size:11.5pt;margin:14px 0 5px;border-bottom:1px solid #999}#rep table{width:100%;border-collapse:collapse}#rep td{padding:3px 6px;border-bottom:1px solid #ddd;vertical-align:top}#rep td:first-child{width:9em;color:#555}#rep .v{font-size:15pt;font-weight:700;margin:10px 0 4px}#rep .f{font-size:9pt;color:#555;margin-top:14px}#rep li{margin:2px 0}#rep .two{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}}
 </style>
-<main id="main">
+<main id="main"><div id="bkm" hidden></div>
 <section class="card " id="c-part"><div class="ch"><h2>部品の種類</h2></div><div id="view"><img id="still" alt=""><canvas id="cv" aria-hidden="true" hidden></canvas><div id="vn"><b id="kn"></b><span id="kd"></span></div><div id="vd"></div></div>
 <div id="tabs" role="group" aria-label="部品の分類"></div><div id="kinds" role="group" aria-label="部品の種類"></div>
 <div id="cutw"><h3>削り方</h3><div id="shapes" role="radiogroup" aria-label="削り方"></div></div><p class="sm mut" style="margin-top:12px">準備中：ブレード、静翼、インペラ、歯車</p></section>
 <div id="rest">
-<section class="card " id="c-price"><div class="ch"><h2>見積の価格</h2></div><div class="big"><label><span>数量（個）</span><input id="Q" data-k="Q" inputmode="decimal" autocomplete="off"></label><label><span>単価（円/個）</span><input id="u" data-k="u" inputmode="decimal" autocomplete="off"></label></div><h3>単価に含まれるもの</h3><div class="g"><label><span>初回費（治具・FAI等）</span><select id="fi" data-k="fi"><option value="in">含む</option><option value="sep">別建て</option><option value="ex">発生しない</option><option value="?">不明</option></select></label><label id="sepL"><span>別建て初回費（円）</span><input id="sep" data-k="sep" inputmode="decimal" autocomplete="off"></label><label><span>特殊工程</span><select id="fs" data-k="fs"><option value="in">含む</option><option value="ex">含まない</option><option value="?">不明</option></select></label><label><span>消費税</span><select id="fx" data-k="fx"><option value="ex">税抜</option><option value="in">税込</option><option value="?">不明</option></select></label><label><span>納期</span><select id="due" data-k="due"><option value="std">標準</option><option value="rush">特急</option><option value="slow">長納期</option><option value="?">不明</option></select></label></div></section>
-<section class="card " id="c-dim"><div class="ch"><h2>寸法と材質</h2><span class="chip" id="exc">例の値</span></div><div class="g" id="dims"></div><p id="exn" class="sm mut" style="margin-top:10px"></p><p id="fill" class="sm mut" style="margin-top:4px"></p></section>
-<section class="card " id="c-mat"><div class="ch"><h2>素材</h2></div><div class="g" id="mats"></div><div id="yw"><div id="ybar"><i id="yi"></i></div><p id="ytx"></p></div><p id="mn" class="sm mut" style="margin-top:8px"></p></section>
-<section class="card " id="c-req"><div class="ch"><h2>要求水準と特殊工程</h2></div><div class="g" style="--n:4"><label><span>公差</span><select id="tol" data-k="tol"><option value="1">一般 ±0.1</option><option value="2">精密 ±0.05</option><option value="3">高精度 ±0.02</option></select></label><label><span>寸法特性数</span><select id="nc" data-k="nc"><option value="20">30以下</option><option value="60">31〜100</option><option value="150">101以上</option></select></label><label><span>寸法検査</span><select id="ir" data-k="ir"><option value="0.3">抜取</option><option value="1">全数</option></select></label><label><span>書類</span><select id="doc" data-k="doc"><option value="1">なし</option><option value="2">成績書・材料証明</option><option value="3">上記＋FAI・工程記録</option></select></label></div><h3>特殊工程</h3><div id="sps"></div><div id="htw"><div class="g" style="margin-top:14px"><label><span>1バッチの処理数</span><input id="bn" data-k="bn" inputmode="decimal"></label><label><span>炉の使い方</span><select id="bf" data-k="bf"><option value="mix">他の品と混載</option><option value="own">専用バッチ</option></select></label></div><p id="hn" class="sm mut" style="margin-top:8px"></p></div></section>
+<section class="card " id="c-price"><div class="ch"><h2>見積の価格</h2></div><div class="big"><label><span>数量（個）</span><input id="Q" data-k="Q" inputmode="decimal" autocomplete="off"></label><label><span>単価（円/個）</span><input id="u" data-k="u" inputmode="decimal" autocomplete="off"></label></div><h3>単価に含まれるもの</h3><div class="g gx"><label><span>初回費（治具・FAI等）</span><select id="fi" data-k="fi"><option value="in">含む</option><option value="sep">別建て</option><option value="ex">発生しない</option><option value="?">不明</option></select></label><label id="sepL"><span>別建て初回費（円）</span><input id="sep" data-k="sep" inputmode="decimal" autocomplete="off"></label><label><span>特殊工程</span><select id="fs" data-k="fs"><option value="in">含む</option><option value="ex">含まない</option><option value="?">不明</option></select></label><label><span>消費税</span><select id="fx" data-k="fx"><option value="ex">税抜</option><option value="in">税込</option><option value="?">不明</option></select></label><label><span>納期</span><select id="due" data-k="due"><option value="std">標準</option><option value="rush">特急</option><option value="slow">長納期</option><option value="?">不明</option></select></label></div></section>
+<section class="card " id="c-dim"><div class="ch"><h2>寸法と材質</h2><span class="chip" id="exc">例の値</span></div><div class="g gx" id="dims"></div><p id="exn" class="sm mut" style="margin-top:10px"></p><p id="fill" class="sm mut" style="margin-top:4px"></p></section>
+<section class="card " id="c-mat"><div class="ch"><h2>素材</h2></div><div class="g gx" id="mats"></div><div id="yw"><div id="ybar"><i id="yi"></i></div><p id="ytx"></p></div><p id="mn" class="sm mut" style="margin-top:8px"></p></section>
+<section class="card " id="c-req"><div class="ch"><h2>要求水準と特殊工程</h2></div><div class="g gx"><label><span>公差</span><select id="tol" data-k="tol"><option value="1">一般 ±0.1</option><option value="2">精密 ±0.05</option><option value="3">高精度 ±0.02</option></select></label><label><span>寸法特性数</span><select id="nc" data-k="nc"><option value="20">30以下</option><option value="60">31〜100</option><option value="150">101以上</option></select></label><label><span>寸法検査</span><select id="ir" data-k="ir"><option value="0.3">抜取</option><option value="1">全数</option></select></label><label><span>書類</span><select id="doc" data-k="doc"><option value="1">なし</option><option value="2">成績書・材料証明</option><option value="3">上記＋FAI・工程記録</option></select></label></div><h3>特殊工程</h3><div id="sps"></div><div id="htw"><div class="g gx" style="margin-top:14px"><label><span>1バッチの処理数</span><input id="bn" data-k="bn" inputmode="decimal"></label><label><span>炉の使い方</span><select id="bf" data-k="bf"><option value="mix">他の品と混載</option><option value="own">専用バッチ</option></select></label></div><p id="hn" class="sm mut" style="margin-top:8px"></p></div></section>
 <section class="card " id="c-q"><div class="ch"><h2>見積元への確認質問</h2></div><ul id="qs"></ul><button id="copy" class="pri">結果を文章でコピー</button> <span id="copied" class="sm" role="status"></span></section>
 <section class="card " id="c-drv"><div class="ch"><h2>推定の幅を広げている要因</h2></div><div id="drv"></div><p id="dsh" class="sm mut" style="margin-top:10px"></p></section>
 <details class="card"><summary>数量刻みの見積を入れる<small>固定費と変動費に分けて比べる</small></summary><div class="in"><div class="g" style="grid-template-columns:1fr 1fr;max-width:560px"><label><span>数量 2点目（個）</span><input id="q2" data-k="q2" inputmode="decimal" autocomplete="off"></label><label><span>単価 2点目（円/個）</span><input id="u2" data-k="u2" inputmode="decimal" autocomplete="off"></label><label><span>数量 3点目（個）</span><input id="q3" data-k="q3" inputmode="decimal" autocomplete="off"></label><label><span>単価 3点目（円/個）</span><input id="u3" data-k="u3" inputmode="decimal" autocomplete="off"></label></div><p id="fv" class="sm" style="margin-top:12px"></p></div></details>
@@ -98,8 +101,8 @@ details.card{padding-block:0}summary{cursor:pointer;list-style:none;padding:17px
 <div class="g"><label><span>分類</span><select id="grp"></select></label></div><div id="cf"></div><h3>一括で入れ替える・書き出す</h3><p class="sm mut">JSONを貼り付けて読み込みます。同じ id の項目が上書きされます。</p><textarea id="js" rows="5" aria-label="係数JSON" style="margin-top:8px"></textarea><div class="btns"><button id="ex">書き出す</button><button id="im">読み込む</button><button id="rs">初期値に戻す</button></div><p id="jm" class="sm" role="status"></p></div></details>
 <details class="card"><summary>計算と判定の約束<small>判定の線引き、校正用の8型、対象外の範囲</small></summary><div class="in"><h3 style="margin-top:0">校正用のベンチ8型</h3><p class="sm mut">寸法・重量・単価は架空です。押すと入力欄へ読み込みます。</p><div id="pre" role="group" aria-label="ベンチ8型"></div><label style="margin-top:22px;max-width:520px"><span>判定の線引き</span><select id="way"><option value="1">方式1：破線の上端を超えたら要因確認</option><option value="2">方式2：上端の1.4倍を超えたら要因確認</option></select></label><div class="rules"><div>
 <h3>推定の幅</h3><p>加工時間は、除去体積÷材質別の荒加工除去率×形状の複雑さ係数で求めます。費用は設備時間×設備レート＋有人時間×作業者レートです。各係数を P10・中央・P90 の分布から3,000回抽出した結果の P10〜P90 が明るい帯、形状別の系統誤差マージンで上下に広げたものが斜線の帯です。</p>
-<h3>方式1（初期設定）</h3><p>明るい帯の外から斜線の端までは、判定を付けない「逸脱メモ」です。斜線の上端を超えると「レンジより上（要因確認）」、上端の1.3倍を超えると強い乖離です。</p>
-<h3>方式2</h3><p>斜線の帯の中を「推定レンジ内」とします。上端の1.4倍（薄肉・格子は1.55倍）までが逸脱メモ、それを超えると「レンジより上」。下側は下端の0.75倍が境界です。</p></div><div>
+<h3>方式1（初期設定）</h3><p>明るい帯の外から斜線の端までは、判定を付けない「やや高め」「やや低め」です。斜線の上端を超えると「レンジより上（要因確認）」、上端の1.3倍を超えると強い乖離です。</p>
+<h3>方式2</h3><p>斜線の帯の中を「推定レンジ内」とします。上端の1.4倍（薄肉・格子は1.55倍）までが「やや高め」、それを超えると「レンジより上」。下側は下端の0.75倍が境界です。</p></div><div>
 <h3>幅が広すぎる場合</h3><p>斜線の上端÷下端が2.5を超えると、極端な外れだけを弱い判定で示し、中間は「判断不可」とします。4（マージン1.6以上の類型は5）を超えると「判断不可」です。見積が材料費の下限を割る場合と、中心値から5倍以上離れる場合は、幅によらず示します。</p>
 <h3>航空宇宙の固定費</h3><p>認証維持はチャージの割増、FAIは部番ごと、材料証明・トレーサビリティはロットごと（無償支給では素材費の代わりに受入・保管・残材管理の費用を加算）、検査は特性数×検査比率、特殊工程はロット最低料金と数量積算の大きい方です。熱処理の数量積算は、バッチ料金÷1バッチの処理数で求めます。</p>
 <h3>対象外</h3><p>鋳造素材、専用成形型、複合材、組立、試験費、輸送費は含みません。溶接組立は、桁違いと条件の見落としを拾う目的に限られます。差の多くは仕様・数量・価格定義の違いで生じ、見積元の評価を意味しません。</p></div></div></div></details>
@@ -108,7 +111,7 @@ details.card{padding-block:0}summary{cursor:pointer;list-style:none;padding:17px
 <div id="bar" class="off"><b id="bv"></b><span id="br"></span></div><div id="toast" hidden role="status"><span></span><button id="undo">元に戻す</button></div><div id="rep"></div>
 <script id="core">
 // ===== 係数（v3〜v3.3 の本文に記載された値を優先） =====
-const APP='v0.7.1',CV='2026-12-27c',T='2026-12-27',X1='2027-03-31',X2='2027-06-30';
+const APP='v0.7.2',CV='2026-12-27c',T='2026-12-27',X1='2027-03-31',X2='2027-06-30';
 const U={v3:['仕様 v3 本文の収集結果（個別出典は未接続）',''],v31:['仕様 v3.1 本文の収集結果（個別出典は未接続）',''],v33:['仕様 v3.3（試算に基づく初期値）',''],kanto:['関東精密 切削加工の費用相場','https://kanto-seimitsu.jp/blog/cutting-machining-cost-estimate-guide/'],nbk:['NBK 特殊チタン物性表','https://www.nbk1560.com/images/ja-JP/product/contents/tokusei_titan_enedzi_NBK/tokusei_titan_enedzi_NBK_1.pdf'],ti:['MWalloys チタン価格帯（海外・換算）','https://www.mwalloys.com/ja/inconel-vs-titanium-properties-price-and-how-to-choose/'],ni:['MWalloys Inconel 718価格帯（海外・換算）','https://www.mwalloys.com/inconel-718-price-what-drives-cost-and-how-to-buy-smart/'],al:['めっきと機械加工の技術ノート アルマイト','https://success5kaku.com/surface-treatment/alm/'],nad:['Focused on Machining 処理業者のロット料金（米国・換算）','https://focusedonmachining.squarespace.com/blog/dont-let-cost-get-in-the-way-of-selecting-the-right-plating-vendor']};
 const MAT={a7075:'A7075',a2024:'A2024',a6061:'A6061',ti64:'Ti-6Al-4V',in718:'Inconel 718',a286:'A286',s630:'SUS630',s304:'SUS304',s4340:'4340鋼'};
 const SH={
@@ -227,7 +230,7 @@ const CUT={plate:'板状',shallow:'浅いポケット',deep:'深いポケット'
 const TAB={box:'角物',round:'丸物',sheet:'板物'};
 // hp:1 は例の寸法がメーカーのホームページ掲載値
 const KIND={
-machined_plate:{n:'削り出し部品',t:'box',s:'shallow',e:{mat:'a7075',L:1000,W:80,H:30},hp:2,m:'al'},
+machined_plate:{n:'削り出し部品',t:'box',s:'shallow',e:{mat:'a7075',L:240,W:160,H:35},m:'al'},
 housing:{n:'ハウジング',t:'box',s:'deep',e:{mat:'a7075',L:160,W:120,H:60},m:'al'},
 frame:{n:'フレーム',t:'box',s:'rib',e:{mat:'a7075',L:400,W:250,H:40},m:'al'},
 bracket:{n:'ブラケット',t:'box',s:'bracket',e:{mat:'a7075',L:120,W:80,H:60},m:'al'},
@@ -262,20 +265,27 @@ function kinds(){$('tabs').innerHTML=Object.entries(TAB).map(([k,n])=>`<button d
  $('kinds').innerHTML=Object.entries(KIND).filter(([,v])=>v.t==tab).map(([k,v])=>`<button data-id="${k}" aria-pressed="${k==st.kind}">${TH[k]?`<img src="${TH[k]}" alt="">`:''}${v.n}</button>`).join('')}
 $('sps').innerHTML=Object.entries(SP).map(([k,n])=>`<label><input type="checkbox" id="sp-${k}" value="${k}">${n}</label>`).join('');
 $('pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+// 入力欄の行をそろえる。1行に1つだけ余らないよう、個数に応じて幅を割り当てる
+function lay(){const R={1:[6],2:[3,3],3:[2,2,2],4:[3,3,3,3],5:[3,3,2,2,2],6:[2,2,2,2,2,2],7:[2,2,2,3,3,3,3],8:[2,2,2,3,3,2,2,2]};
+ document.querySelectorAll('.gx').forEach(g=>{const a=[...g.children].filter(e=>!e.hidden),n=a.length,z=a.slice(-3),t=n>4&&z.every(e=>/^(L|W|H|d|sL|sW|sH|sd)$/.test(e.querySelector('[data-k]').dataset.k))?3:0,h=n-t;
+  a.forEach((e,i)=>{e.style.setProperty('--s',(R[n]||[])[i]||2);e.style.setProperty('--m',i>=h?2:h%2&&i==h-1?6:3)})})}
+// 狭い画面では、結果のすぐ下に価格の入力、その下に内訳を置く
+const nar=matchMedia('(max-width:899px)'),mid=matchMedia('(max-width:1239px)'),place=()=>{$('main').prepend($('bkm'));if(mid.matches)$('main').prepend($('c-price'));else $('rest').prepend($('c-price'));(nar.matches?$('bkm'):$('res')).append($('bkw'));$('bkm').hidden=!nar.matches};
 function form(){const k=SH[st.shape].k,Z=KIND[st.kind];tab=Z.t;kinds();$('kn').textContent=Z.n;$('cutw').hidden=Z.t!='box';
  if(Z.t=='box')$('shapes').innerHTML=(Z.s=='bracket'?['bracket']:[]).concat('plate','shallow','deep','rib','lat').map(c=>`<label><input type="radio" name="shape" id="sh-${c}" value="${c}"><svg viewBox="0 0 102 68" aria-hidden="true">${ART[c]}</svg>${CUT[c]}</label>`).join('');
  $('exn').textContent=(st.own||pre>=0?'':(Z.hp==2?'例として、メーカーのホームページにある寸法と材質を入れています。重量は概算です。':Z.hp?'例として、メーカーのホームページにある寸法を入れています。材質と重量は仮の値です。':'例として仮の値を入れています。')+'実際の値に書き換えてください。')+(Z.x||'');$('still').src=TH[st.kind];self.show3d?.(st.kind);
  const hd=k=='sheet';if(!hd&&st.form=='bore'&&k!='ring')st.form='std';
- $('dims').innerHTML=sel('mat','材質',Object.entries(MAT))+fld('w','完成重量（kg）')+(k=='box'?fld('L','長さ（mm）')+fld('W','幅（mm）')+fld('H','高さ（mm）'):hd?sel('sub','加工の内容',Object.entries(SUB))+fld('H','板厚（mm）')+sel('nb','曲げ数',[['0','なし'],['4','1〜6'],['10','7〜15'],['22','16以上']])+sel('wl','溶接長',[['0','なし'],['0.5','1 m 未満'],['1.5','1〜2 m'],['3.5','2〜5 m'],['7','5 m 以上']])+(num(st.wl)?sel('jt','継手形式',[['butt','突合せ'],['fil','隅肉']]):''):fld('L','全長（mm）')+fld('W','外径（mm）')+(k=='ring'?fld('d','内径（mm）'):''))+'';
+ $('dims').innerHTML=sel('mat','材質',Object.entries(MAT))+fld('w','完成重量（kg）')+(k=='box'?fld('L','長さ（mm）')+fld('W','幅（mm）')+fld('H','高さ（mm）'):hd?sel('sub','加工の内容',Object.entries(SUB))+fld('H','板厚（mm）')+sel('nb','曲げ数',[['0','なし'],['4','1〜6'],['10','7〜15'],['22','16以上']])+sel('wl','溶接長',[['0','なし'],['0.5','1 m 未満'],['1.5','1〜2 m'],['3.5','2〜5 m'],['7','5 m 以上']])+(num(st.wl)?sel('jt','継手形式',[['butt','突合せ'],['fil','隅肉']]):''):fld('L',k=='ring'?'軸方向の長さ（mm）':'全長（mm）')+fld('W','外径（mm）')+(k=='ring'?fld('d','内径（mm）'):''))+'';
  $('mats').innerHTML=sel('fm','素材の手配',[['in','見積元が手配'],['free','無償支給'],['paid','有償支給'],['?','不明']])+(hd?'':sel('form','素材の形',[['std','板・棒（中実）'],...(k=='ring'?[['bore','中空・リング素材']]:[]),['forge','鍛造粗形材']]))+sel('route','調達経路',[['mill','ミル直（大口）'],['trade','商社'],['cut','小売切断材'],['?','不明']])+(st.fm=='free'?'':fld('mk',st.fm=='paid'?'支給価格（円/kg）':'素材単価（円/kg）')+fld('bm',st.fm=='paid'?'または支給価格（円/個）':'または材料費（円/個）'))+(hd?fld('sw','素材の重量（kg/個）'):k=='box'?fld('sL','素材 長さ（mm）')+fld('sW','素材 幅（mm）')+fld('sH','素材 高さ（mm）'):fld('sL','素材 全長（mm）')+fld('sW','素材 外径（mm）')+(k=='ring'?fld('sd','素材 内径（mm）'):''));
  $('mats').querySelectorAll('input').forEach(e=>e.placeholder='任意');
  
  const r=$('rate');while(r.children.length>1)r.lastChild.remove();
  r.insertAdjacentHTML('beforeend',{total:'',time:fld('t1','加工時間（分/個）')+fld('t2','段取り時間（時間/ロット）'),comb:fld('c1','合算チャージ（円/時）')+fld('t1','加工時間（分/個）')+fld('t2','段取り時間（時間/ロット）'),split:fld('c1','設備レート（円/時）')+fld('t1','設備時間（分/個）')+fld('c2','作業者レート（円/時）')+fld('t2','有人時間（分/個）'),part:fld('c1','合算チャージ（円/時）')+fld('t1','加工時間（分/個）')+fld('c2','段取りの作業者レート（円/時）')+fld('t2','段取り時間（時間/ロット）')}[st.rf]);
  document.querySelectorAll('[data-k]').forEach(e=>{if(e.value!==String(st[e.dataset.k]??''))e.value=st[e.dataset.k]??''});
- {const e=$('sh-'+st.shape);if(e)e.checked=true}for(const s in SP)$('sp-'+s).checked=st.sps.includes(s);$('sepL').hidden=st.fi!='sep';$('htw').hidden=!st.sps.includes('ht');
+ {const e=$('sh-'+st.shape);if(e)e.checked=true}for(const s in SP)$('sp-'+s).checked=st.sps.includes(s);$('sepL').hidden=st.fi!='sep';$('htw').hidden=!st.sps.includes('ht');lay();
  [...$('pre').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===pre))}
-const V={none:'単価を入れると判定します',na:'判断不可',wide:'判断不可',floor:'レンジより下（条件確認）・材料費の下限割れ','dig+':'レンジより上（要因確認）・桁違い','dig-':'レンジより下（条件確認）・桁違い',in:'推定レンジ内',mu:'逸脱メモ（判定なし・高側）',ml:'逸脱メモ（判定なし・低側）',up1:'レンジより上（要因確認）',up2:'レンジより上（要因確認）・強い乖離',dn:'レンジより下（条件確認）'};
+const vt=z=>way==2&&z[0]=='m'?V[z].slice(0,4)+'（要確認の手前）':V[z];
+const V={none:'単価を入れると判定します',na:'判断不可',wide:'判断不可',floor:'レンジより下（条件確認）・材料費の下限割れ','dig+':'レンジより上（要因確認）・桁違い','dig-':'レンジより下（条件確認）・桁違い',in:'推定レンジ内',mu:'やや高め（誤差の範囲内）',ml:'やや低め（誤差の範囲内）',up1:'レンジより上（要因確認）',up2:'レンジより上（要因確認）・強い乖離',dn:'レンジより下（条件確認）'};
 const BN={mat:'材料・支給管理',cut:'加工',setup:'段取り',sp:'特殊工程',ins:'検査・書類',init:'初回費'};
 const dq=id=>/\.(mill|trade|cut)$|route|matmin|matmg|nest|fg\./.test(id)?'材料の調達形態（板・棒・鍛造材）と最低購入量はどのような条件ですか。':/mrr|allow|tool/.test(id)||/^s\..*\.c$/.test(id)?'素材寸法と、荒加工・仕上加工それぞれの想定時間を教えてください。':/\.r$|\.a$|^op$|aero/.test(id)?'無人運転や多台持ちの割合はどれくらいですか。時間は設備の占有時間と有人時間のどちらですか。':/\.o$|setup|hand|sset|^bs$/.test(id)?'段取り・プログラム・検査は加工費に含まれますか。段取りは何回の想定ですか。':/\.p$|^pr$|fix|fai|sprog/.test(id)?'プログラム・治具・FAIの初回費は、何個で割り掛けていますか。':/^p\.ht/.test(id)?'熱処理は1バッチに何個入りますか。専用バッチですか、他の品との混載ですか。':/^p\./.test(id)?`${SP[id.split('.')[1]]}に、ロット最低料金は適用されていますか。`:/^w\.|tig|dist|^bt$|pb|las|wj|cut/.test(id)?'曲げ・溶接・歪み取りの費用の内訳と、溶接後の検査範囲を教えてください。':/ins|^d[23]$/.test(id)?'検査の対象特性・頻度と、提出書類の範囲を教えてください。':/tol/.test(id)?'費用に影響している公差・面粗さの指示はどこですか。':/due|rush|slow/.test(id)?'標準納期の場合の単価を教えてください。':'';
 let last='',now=null;
@@ -285,7 +295,7 @@ const dimtx=p=>{const k=SH[p.shape].k;return k=='box'?`${p.L} × ${p.W} × ${p.H
 function calc(){units();commas();$('exc').hidden=st.own;{const p=par();$('vd').textContent=`${dimtx(p)}・${MAT[p.mat]}・${p.w} kg`}
  const p=par(),r=run(p,C,way),a=$('axis');last='';
  if(r.err){$('verdict').textContent='入力を確認してください';a.hidden=true;$('bkw').hidden=true;$('nums').innerHTML='';$('res').dataset.z='';$('why').innerHTML=`<p>${esc(r.err)}</p>`;$('qs').innerHTML='';$('bk').innerHTML=$('drv').innerHTML=$('ytx').textContent='';$('yw').hidden=true;now=null;$('dsh').textContent=$('fv').textContent=$('fill').textContent='';$('bv').textContent='入力を確認してください';$('br').textContent=r.err;rate(p,null);return}
- $('verdict').textContent=V[r.z];const c=r.c,q=c.q;
+ $('verdict').textContent=vt(r.z);const c=r.c,q=c.q;
  const lo=Math.min(r.L,q||r.L)*.82,hi=Math.max(r.H,q||r.H)*1.22,x=v=>Math.log(v/lo)/Math.log(hi/lo)*100,big=hi/lo>12?[1]:hi/lo>6?[1,3,5]:[1,2,3,5],T=[];
  for(let e=Math.floor(Math.log10(lo));e<=Math.log10(hi);e++)for(let n=1;n<10;n++){const v=n*10**e;if(v>=lo&&v<=hi)T.push([v,big.includes(n)])}
  const sh=v=>v>=1e4?`${+(v/1e4).toFixed(1)}万`:v.toLocaleString('ja-JP');
@@ -300,8 +310,8 @@ function calc(){units();commas();$('exc').hidden=st.own;{const p=par();$('vd').t
  if(r.z=='na')w.push(`${un}の扱いが不明で、どちらと見るかによって結論が分かれます。価格定義の確認が先です。`);
  if(r.z=='wide')w.push(wd?`推定の幅が上端÷下端で${r.W.toFixed(1)}倍あり、判定に使えません。幅を広げている主因は${D}です。これらの条件が確定すると判定できる可能性があります。`:`幅が${r.W.toFixed(1)}倍と広く、この程度の離れ方では判定できません。幅を広げている主因は${D}です。`);
  if(r.z=='in')w.push('公開情報から積み上げた推定の幅に入っています。'+(r.W>2.5?'幅が広いため参考扱いです。':''));
- if(r.z=='mu'||r.z=='ml')w.push(`推定の幅から外れていますが、判定を付ける水準ではありません。要因候補は${D}です。`);
- if(r.z=='up1'||r.z=='up2')w.push(`系統誤差込みの上端の約${(q/c.H).toFixed(1)}倍です。仕様・数量・価格定義の違いで説明できるかを確認してください。要因候補は${D}です。`);
+ if(r.z=='mu'||r.z=='ml')w.push(`推定の幅から少し外れていますが、高い・安いと言い切れる差ではありません。要因候補は${D}です。`);
+ if(r.z=='up1'||r.z=='up2')w.push(`誤差込みの上端の約${(q/c.H).toFixed(1)}倍です。仕様・数量・価格定義の違いで説明できるかを確認してください。要因候補は${D}です。`);
  if(r.z=='dig+')w.push(`推定の中心の約${(q/c.p50).toFixed(1)}倍です。単位・数量・価格定義の取り違えがないかを先に確認してください。`);
  if(r.z=='dig-')w.push('推定の中心の5分の1未満です。単位・数量・価格定義の取り違えがないかを先に確認してください。');
  if(r.z=='floor')w.push(`見積が、材料費だけの低めの推定（約${yen(c.fl)}/個）を下回っています。素材の手配が支給の前提になっているか、材料の量・規格・調達経路が異なる可能性があります。`);
@@ -320,7 +330,7 @@ function calc(){units();commas();$('exc').hidden=st.own;{const p=par();$('vd').t
  $('dsh').innerHTML=`右端の英字は係数の格付けです。推定の幅の約<b>${Math.round(r.dshare*100)}%</b>は、出典のない仮置き係数（D）に由来します。${old?`<span class="old">有効期限切れの係数が${old}件使われています。</span>`:''}`;
  if(p.sps.includes('ht')){const n=perBatch(id=>C[id].mid,p),b=p.Q/n;$('bn').placeholder=`推定 約${sig(n).toLocaleString('ja-JP')}`;$('hn').textContent=(p.bn>=1?'':`空欄のため、炉の大きさと部品の外形・重量から約${sig(n).toLocaleString('ja-JP')}個と推定しています。`)+(p.bf=='own'?`${p.Q}個で${Math.ceil(b)}バッチ分の料金です。`:`${p.Q}個は${b<.1?'0.1バッチ未満':`約${b.toFixed(1)}バッチ分`}です。最低料金を下回る場合は最低料金で計算します。`)}
  matnote(p,r);
- $('fill').innerHTML=r.fill?(r.fill.ok?`外形に対する充填率は ${(r.fill.v*100).toFixed(0)}%で、選択した形状の目安（${r.fill.a*100}〜${r.fill.b*100}%）と整合しています。`:`<span class="old">外形に対する充填率は ${(r.fill.v*100).toFixed(0)}%で、選択した形状の目安（${r.fill.a*100}〜${r.fill.b*100}%）から外れています。重量・寸法・形状類型の選択を確認してください。</span>`):'';const m=rate(p,r);$('bkw').hidden=false;const BC={mat:'#8fc0dc',cut:'#4d8fb8',setup:'#c8d6df',sp:'#e3ab5d',ins:'#7f98a8',init:'#b7a3d6'},ks=Object.keys(BN);
+ $('fill').innerHTML=r.fill?(r.fill.ok?`外形に対する充填率は ${(r.fill.v*100).toFixed(0)}%で、選択した形状の目安（${Math.round(r.fill.a*100)}〜${Math.round(r.fill.b*100)}%）と整合しています。`:`<span class="old">外形に対する充填率は ${(r.fill.v*100).toFixed(0)}%で、選択した形状の目安（${Math.round(r.fill.a*100)}〜${Math.round(r.fill.b*100)}%）から外れています。重量・寸法・形状類型の選択を確認してください。</span>`):'';const m=rate(p,r);$('bkw').hidden=false;const BC={mat:'#8fc0dc',cut:'#4d8fb8',setup:'#c8d6df',sp:'#e3ab5d',ins:'#7f98a8',init:'#b7a3d6'},ks=Object.keys(BN);
  if(!$('stk').children.length)$('stk').innerHTML=ks.map(k=>`<i style="background:${BC[k]}"></i>`).join('');ks.forEach((k,i)=>{$('stk').children[i].style.flex=`${r.med[k]} 1 0`;$('stk').children[i].hidden=!r.med[k]});
  $('bk').innerHTML=ks.map(k=>`<div class="b"><i style="background:${BC[k]}"></i><span>${BN[k]}</span><b>${r.med[k]?yen(r.med[k]):'—'}</b>${m[k]?`<small>見積の内訳 ${ex(m[k])}</small>`:''}</div>`).join('');
  {const y=Math.min(100,p.w/r.mass*100);$('yw').hidden=false;$('yi').style.width=y+'%';$('yi').textContent=y>22?`製品 ${y.toFixed(0)}%`:'';$('ytx').textContent=`素材 約${+r.mass.toPrecision(2)}kg のうち、製品になるのは ${p.w}kg（${y.toFixed(0)}%）。`}
@@ -328,8 +338,8 @@ function calc(){units();commas();$('exc').hidden=st.own;{const p=par();$('vd').t
  // F/v
  const pt=[[p.Q,p.u],[p.q2,p.u2],[p.q3,p.u3]].filter(([a,b])=>a>0&&b>0),uq=new Set(pt.map(x=>x[0]));
  if(uq.size>1){const e=fit(pt.map(([a,b])=>[a,a*b])),g=fit(pt.map(([a])=>[a,r.mid(a)]));const fl=r.c.m?r.c.fl:0;$('fv').textContent=e.F<0||e.v<0?'固定費・変動費に分解できません。数量帯で工程や条件が変わっている可能性があります。':`見積の分解：固定費 F 約${yen(e.F)}／ロット、変動費 v 約${yen(e.v)}／個。同じ数量での推定の中心は F 約${yen(g.F)}、v 約${yen(g.v)}。`+(e.v<fl?'変動費が材料費の下限を下回っており、条件の確認が必要です。':'')+(pt.length==2?'2点のため誤差は確認できません。':'')}else $('fv').textContent='2点以上あると、総額を固定費 F と変動費 v に分解します。';
- $('bv').textContent=V[r.z];$('br').textContent=`推定 ${yen(r.lo).slice(0,-1)}〜${yen(r.hi)}`;
- last=[`【乖離アラート（試作・校正前）】${V[r.z]}`,`${SH[p.shape].n}・${MAT[p.mat]}・${p.Q}個`,q?`見積 ${ex(q)}/個（比較範囲へ調整後）`:'見積未入力',`推定 ${yen(r.lo)}〜${yen(r.hi)}/個、系統誤差込み ${yen(r.L)}〜${yen(r.H)}/個`,...w,'確認事項：',...Q.map(t=>'・'+t),`アプリ ${APP}、係数 ${vn()}、照合値 ${hash.slice(0,12)}。推定の幅の約${Math.round(r.dshare*100)}%は仮置き係数に由来。メーカーの原価や適正価格、見積元の評価を示すものではありません。`].join('\n')}
+ $('bv').textContent=vt(r.z);$('br').textContent=`推定 ${yen(r.lo).slice(0,-1)}〜${yen(r.hi)}`;
+ last=[`【乖離アラート（試作・校正前）】${vt(r.z)}`,`${SH[p.shape].n}・${MAT[p.mat]}・${p.Q}個`,q?`見積 ${ex(q)}/個（比較範囲へ調整後）`:'見積未入力',`推定 ${yen(r.lo)}〜${yen(r.hi)}/個、誤差込み ${yen(r.L)}〜${yen(r.H)}/個`,...w,'確認事項：',...Q.map(t=>'・'+t),`アプリ ${APP}、係数 ${vn()}、照合値 ${hash.slice(0,12)}。推定の幅の約${Math.round(r.dshare*100)}%は仮置き係数に由来。メーカーの原価や適正価格、見積元の評価を示すものではありません。`].join('\n')}
 function matnote(p,r){const has=p.mk>0||p.bm>0,t=[];$('route').closest('label').hidden=p.fm=='free'||has;
  if(p.fm=='free')t.push('材料費は推定から外し、受入・保管・残材管理の費用だけを加えています。支給した素材そのものの費用は比較に含みません。');
  if(p.fm=='paid')t.push(has?'支給価格に管理費を加えて計算しています。':'支給価格を入力すると、推定の幅が狭まります。空欄のため相場から推定しています。');
@@ -362,15 +372,15 @@ document.addEventListener('focusout',e=>{if(fmt.includes(e.target.dataset?.k))se
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.name=='shape'){st.shape=t.value;weigh();form();$('sh-'+st.shape)?.focus()}else if(t.closest('#sps')){st.sps=Object.keys(SP).filter(s=>$('sp-'+s).checked);$('htw').hidden=!st.sps.includes('ht')}else if(k){st[k]=t.value;if(['w','L','W','H','d'].includes(k)&&!st.own){st.own=true;$('exn').textContent=KIND[st.kind].x||'';$('exc').hidden=true}if(k=='mat'&&!st.own){weigh();$('w').value=st.w}if(k=='sub'){st.nb={flat:'0',bend:'4',box:'10',weld:'4',pipe:'0'}[t.value];st.wl={weld:'1.5',box:'0.5',pipe:'0.5'}[t.value]||'0'}if(['rf','fi','fm','sub','wl'].includes(k)){form();$(k)?.focus()}}else return;pre=-1;[...$('pre').children].forEach(b=>b.setAttribute('aria-pressed',false));calc()});
 $('clr').onclick=()=>{const old={...st},op=pre;st={...P0,shape:'shallow',Q:'10',u:'',kind:'machined_plate',own:false};pre=-1;example();form();calc();const t=$('toast');t.firstChild.textContent='入力を最初の状態に戻しました';t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,8000);$('undo').onclick=()=>{st=old;pre=op;form();calc();t.hidden=true}};
 function report(){const R=$('rep');if(!now){R.innerHTML='<p>入力が不足しているため、印刷する結果がありません。</p>';return}const{p,r,w,Q}=now,c=r.c,opt=id=>$(id).selectedOptions[0]?.textContent,row=(a,b)=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`,yn=v=>`${yen(v)}/個`;
- R.innerHTML=`<h1>部品加工価格 乖離チェック 結果</h1><p>${today()}　試作・校正前</p><p class="v">${esc(V[r.z])}</p>${w.map(t=>`<p>${esc(t)}</p>`).join('')}
- <div class="two"><div><h2>金額</h2><table>${c.q?row('見積',ex(c.q)+'/個'):''}${row('推定',yen(r.lo)+' 〜 '+yn(r.hi))}${row('系統誤差込み',yen(r.L)+' 〜 '+yn(r.H))}${row('数量',p.Q+'個')}</table>
+ R.innerHTML=`<h1>部品加工価格 乖離チェック 結果</h1><p>${today()}　試作・校正前</p><p class="v">${esc(vt(r.z))}</p>${w.map(t=>`<p>${esc(t)}</p>`).join('')}
+ <div class="two"><div><h2>金額</h2><table>${c.q?row('見積',ex(c.q)+'/個'):''}${row('推定',yen(r.lo)+' 〜 '+yn(r.hi))}${row('誤差込み',yen(r.L)+' 〜 '+yn(r.H))}${row('数量',p.Q+'個')}</table>
  <h2>推定の内訳（1個あたり）</h2><table>${Object.keys(BN).map(k=>row(BN[k],r.med[k]?yen(r.med[k]):'対象外')).join('')}</table></div>
  <div><h2>条件</h2><table>${row('部品',KIND[st.kind].n+(KIND[st.kind].t=='box'?`（${CUT[st.shape]}）`:''))}${row('材質',MAT[p.mat])}${row('寸法',dimtx(p))}${row('完成重量',p.w+' kg')}${row('素材の手配',opt('fm'))}${row('素材',`約${+r.mass.toPrecision(2)} kg/個`)}${row('公差',opt('tol'))}${row('検査',opt('ir')+'・特性数 '+opt('nc'))}${row('書類',opt('doc'))}${row('特殊工程',p.sps.map(k=>SP[k]).join('、')||'なし')}${row('初回費',opt('fi'))}${row('納期',opt('due'))}${row('消費税',opt('fx'))}</table></div></div>
  <h2>見積元への確認質問</h2><ul>${Q.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
  <p class="f">公開情報から積み上げた推定の幅との離れ具合を示すもので、メーカーの原価や適正価格、見積元の評価ではありません。推定の幅の約${Math.round(r.dshare*100)}%は、出典のない仮置き係数に由来します。${esc($('stamp').textContent)}</p>`}
 $('prt').onclick=()=>{report();try{print()}catch{}};addEventListener('beforeprint',report);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(last);$('copied').textContent='コピーしました'}catch{$('copied').textContent='コピーできませんでした'}};
-example();form();table();calc();stamp();$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;kinds()}};$('kinds').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)};self.K3={KIND,cur:()=>st.kind};{new IntersectionObserver(([e])=>$('bar').classList.toggle('off',e.isIntersecting)).observe($('axis'))}
+nar.addEventListener('change',place);mid.addEventListener('change',place);place();example();form();table();calc();stamp();$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;kinds()}};$('kinds').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)};self.K3={KIND,cur:()=>st.kind};{new IntersectionObserver(([e])=>$('bar').classList.toggle('off',e.isIntersecting)).observe($('axis'))}
 self.__t={PRE,get C(){return C},par};
 }</script>
 <script type="module">
