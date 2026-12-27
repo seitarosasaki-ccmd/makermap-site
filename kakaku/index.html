@@ -59,7 +59,7 @@ label[data-u]::after{content:attr(data-u);position:absolute;right:11px;bottom:0;
 .card{background:var(--sf);padding:20px 16px;margin-top:10px}.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .chip{font-size:13px;padding:2px 10px;border-radius:20px;background:light-dark(#fdeee0,#46301a);color:light-dark(#8a4a08,#f7c690);white-space:nowrap}
 @media(min-width:900px){.card{border-radius:14px;padding:20px 22px 22px;margin:0 0 14px}}
-#view{position:relative;height:210px;border-radius:10px;background:radial-gradient(circle at 50% 40%,light-dark(#fbfcfd,#2c363e),light-dark(#dfe6ea,#1c2329));overflow:hidden;margin-bottom:12px}#cv{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}#vn{position:absolute;left:13px;top:9px;pointer-events:none;line-height:1.4}#vn b{display:block;font-size:17px}#vn span{font-size:13px;color:var(--mut)}#vd{position:absolute;left:13px;right:13px;bottom:8px;font-size:13px;color:var(--mut);pointer-events:none;font-variant-numeric:tabular-nums}
+#view{position:relative;height:210px;border-radius:10px;background:radial-gradient(circle at 50% 40%,light-dark(#fbfcfd,#2c363e),light-dark(#dfe6ea,#1c2329));overflow:hidden;margin-bottom:12px}#still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px}#cv{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}#vn{position:absolute;left:13px;top:9px;pointer-events:none;line-height:1.4}#vn b{display:block;font-size:17px}#vn span{font-size:13px;color:var(--mut)}#vd{position:absolute;left:13px;right:13px;bottom:8px;font-size:13px;color:var(--mut);pointer-events:none;font-variant-numeric:tabular-nums}
 #tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--fld);border-radius:9px;padding:3px;margin-bottom:10px}#tabs button{border:0;border-radius:7px;min-height:40px;padding:0}#tabs [aria-pressed=true]{background:var(--sf);font-weight:700;box-shadow:0 1px 3px #0003}
 #kinds,#shapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}@media(min-width:620px) and (max-width:1239px){#kinds,#shapes{grid-template-columns:repeat(6,minmax(0,1fr))}#view{height:250px}}
 #kinds button,#shapes label{border:1.5px solid var(--line);border-radius:9px;background:none;padding:5px 2px 7px;font-size:13px;line-height:1.35;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;cursor:pointer}
@@ -82,7 +82,7 @@ details.card{padding-block:0}summary{cursor:pointer;list-style:none;padding:17px
 @media print{@page{size:A4;margin:14mm}:root{color-scheme:light!important}body{background:#fff;color:#111;font-size:10.5pt}#top,#app,#bar,#toast{display:none!important}#rep{display:block}#rep h1{font-size:16pt}#rep h2{font-size:11.5pt;margin:14px 0 5px;border-bottom:1px solid #999}#rep table{width:100%;border-collapse:collapse}#rep td{padding:3px 6px;border-bottom:1px solid #ddd;vertical-align:top}#rep td:first-child{width:9em;color:#555}#rep .v{font-size:15pt;font-weight:700;margin:10px 0 4px}#rep .f{font-size:9pt;color:#555;margin-top:14px}#rep li{margin:2px 0}#rep .two{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}}
 </style>
 <main id="main">
-<section class="card " id="c-part"><div class="ch"><h2>部品の種類</h2></div><div id="view"><canvas id="cv" aria-hidden="true"></canvas><div id="vn"><b id="kn"></b><span id="kd"></span></div><div id="vd"></div></div>
+<section class="card " id="c-part"><div class="ch"><h2>部品の種類</h2></div><div id="view"><img id="still" alt=""><canvas id="cv" aria-hidden="true" hidden></canvas><div id="vn"><b id="kn"></b><span id="kd"></span></div><div id="vd"></div></div>
 <div id="tabs" role="group" aria-label="部品の分類"></div><div id="kinds" role="group" aria-label="部品の種類"></div>
 <div id="cutw"><h3>削り方</h3><div id="shapes" role="radiogroup" aria-label="削り方"></div></div><p class="sm mut" style="margin-top:12px">準備中：ブレード、静翼、インペラ、歯車</p></section>
 <div id="rest">
@@ -108,7 +108,7 @@ details.card{padding-block:0}summary{cursor:pointer;list-style:none;padding:17px
 <div id="bar" class="off"><b id="bv"></b><span id="br"></span></div><div id="toast" hidden role="status"><span></span><button id="undo">元に戻す</button></div><div id="rep"></div>
 <script id="core">
 // ===== 係数（v3〜v3.3 の本文に記載された値を優先） =====
-const APP='v0.7',CV='2026-12-27c',T='2026-12-27',X1='2027-03-31',X2='2027-06-30';
+const APP='v0.7.1',CV='2026-12-27c',T='2026-12-27',X1='2027-03-31',X2='2027-06-30';
 const U={v3:['仕様 v3 本文の収集結果（個別出典は未接続）',''],v31:['仕様 v3.1 本文の収集結果（個別出典は未接続）',''],v33:['仕様 v3.3（試算に基づく初期値）',''],kanto:['関東精密 切削加工の費用相場','https://kanto-seimitsu.jp/blog/cutting-machining-cost-estimate-guide/'],nbk:['NBK 特殊チタン物性表','https://www.nbk1560.com/images/ja-JP/product/contents/tokusei_titan_enedzi_NBK/tokusei_titan_enedzi_NBK_1.pdf'],ti:['MWalloys チタン価格帯（海外・換算）','https://www.mwalloys.com/ja/inconel-vs-titanium-properties-price-and-how-to-choose/'],ni:['MWalloys Inconel 718価格帯（海外・換算）','https://www.mwalloys.com/inconel-718-price-what-drives-cost-and-how-to-buy-smart/'],al:['めっきと機械加工の技術ノート アルマイト','https://success5kaku.com/surface-treatment/alm/'],nad:['Focused on Machining 処理業者のロット料金（米国・換算）','https://focusedonmachining.squarespace.com/blog/dont-let-cost-get-in-the-way-of-selecting-the-right-plating-vendor']};
 const MAT={a7075:'A7075',a2024:'A2024',a6061:'A6061',ti64:'Ti-6Al-4V',in718:'Inconel 718',a286:'A286',s630:'SUS630',s304:'SUS304',s4340:'4340鋼'};
 const SH={
@@ -253,7 +253,7 @@ async function stamp(){try{H0=H0||await sha(ser(toC(base())));hash=await sha(ser
 const vn=()=>CV+(ser(C)!==ser(toC(base()))?'（編集あり）':'');
 const par=()=>{const p={...st};for(const k of['w','L','W','H','d','Q','u','sep','q2','u2','q3','u3','nb','wl','nc','ir','tol','doc','c1','t1','c2','t2','bm','bs','bi','bn','mk','sL','sW','sH','sd','sw'])p[k]=num(st[k]);return p};
 const fld=(k,n)=>`<label><span>${n}</span><input id="${k}" data-k="${k}" inputmode="decimal" value="${esc(st[k])}"></label>`,sel=(k,n,o)=>`<label><span>${n}</span><select id="${k}" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${st[k]==v?' selected':''}>${t}</option>`).join('')}</select></label>`;
-const TH={};
+const TH=Object.fromEntries(Object.keys(KIND).map(k=>[k,`img/k-${k}.webp`]));
 function example(){const e=KIND[st.kind].e,sh=SH[st.shape];Object.assign(st,{d:'',H:'',form:'std',nb:'0',wl:'0',sL:'',sW:'',sH:'',sd:'',sw:'',mk:'',bm:''});for(const k in e)st[k]=String(e[k]);st.own=false;weigh()}
 // 例の重量は、削り方ごとの充填率の目安から概算する
 function weigh(){const sh=SH[st.shape],p={shape:st.shape,L:num(st.L),W:num(st.W),H:num(st.H)};if(st.own||!sh.f)return;const v=env(p)*Math.sqrt(sh.f[0]*sh.f[1])*C['m.'+st.mat+'.rho'].mid/1000;st.w=String(+v.toPrecision(2))}
@@ -264,7 +264,7 @@ $('sps').innerHTML=Object.entries(SP).map(([k,n])=>`<label><input type="checkbox
 $('pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
 function form(){const k=SH[st.shape].k,Z=KIND[st.kind];tab=Z.t;kinds();$('kn').textContent=Z.n;$('cutw').hidden=Z.t!='box';
  if(Z.t=='box')$('shapes').innerHTML=(Z.s=='bracket'?['bracket']:[]).concat('plate','shallow','deep','rib','lat').map(c=>`<label><input type="radio" name="shape" id="sh-${c}" value="${c}"><svg viewBox="0 0 102 68" aria-hidden="true">${ART[c]}</svg>${CUT[c]}</label>`).join('');
- $('exn').textContent=(st.own||pre>=0?'':(Z.hp==2?'例として、メーカーのホームページにある寸法と材質を入れています。重量は概算です。':Z.hp?'例として、メーカーのホームページにある寸法を入れています。材質と重量は仮の値です。':'例として仮の値を入れています。')+'実際の値に書き換えてください。')+(Z.x||'');self.show3d?.(st.kind);
+ $('exn').textContent=(st.own||pre>=0?'':(Z.hp==2?'例として、メーカーのホームページにある寸法と材質を入れています。重量は概算です。':Z.hp?'例として、メーカーのホームページにある寸法を入れています。材質と重量は仮の値です。':'例として仮の値を入れています。')+'実際の値に書き換えてください。')+(Z.x||'');$('still').src=TH[st.kind];self.show3d?.(st.kind);
  const hd=k=='sheet';if(!hd&&st.form=='bore'&&k!='ring')st.form='std';
  $('dims').innerHTML=sel('mat','材質',Object.entries(MAT))+fld('w','完成重量（kg）')+(k=='box'?fld('L','長さ（mm）')+fld('W','幅（mm）')+fld('H','高さ（mm）'):hd?sel('sub','加工の内容',Object.entries(SUB))+fld('H','板厚（mm）')+sel('nb','曲げ数',[['0','なし'],['4','1〜6'],['10','7〜15'],['22','16以上']])+sel('wl','溶接長',[['0','なし'],['0.5','1 m 未満'],['1.5','1〜2 m'],['3.5','2〜5 m'],['7','5 m 以上']])+(num(st.wl)?sel('jt','継手形式',[['butt','突合せ'],['fil','隅肉']]):''):fld('L','全長（mm）')+fld('W','外径（mm）')+(k=='ring'?fld('d','内径（mm）'):''))+'';
  $('mats').innerHTML=sel('fm','素材の手配',[['in','見積元が手配'],['free','無償支給'],['paid','有償支給'],['?','不明']])+(hd?'':sel('form','素材の形',[['std','板・棒（中実）'],...(k=='ring'?[['bore','中空・リング素材']]:[]),['forge','鍛造粗形材']]))+sel('route','調達経路',[['mill','ミル直（大口）'],['trade','商社'],['cut','小売切断材'],['?','不明']])+(st.fm=='free'?'':fld('mk',st.fm=='paid'?'支給価格（円/kg）':'素材単価（円/kg）')+fld('bm',st.fm=='paid'?'または支給価格（円/個）':'または材料費（円/個）'))+(hd?fld('sw','素材の重量（kg/個）'):k=='box'?fld('sL','素材 長さ（mm）')+fld('sW','素材 幅（mm）')+fld('sH','素材 高さ（mm）'):fld('sL','素材 全長（mm）')+fld('sW','素材 外径（mm）')+(k=='ring'?fld('sd','素材 内径（mm）'):''));
@@ -370,7 +370,7 @@ function report(){const R=$('rep');if(!now){R.innerHTML='<p>入力が不足し�
  <p class="f">公開情報から積み上げた推定の幅との離れ具合を示すもので、メーカーの原価や適正価格、見積元の評価ではありません。推定の幅の約${Math.round(r.dshare*100)}%は、出典のない仮置き係数に由来します。${esc($('stamp').textContent)}</p>`}
 $('prt').onclick=()=>{report();try{print()}catch{}};addEventListener('beforeprint',report);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(last);$('copied').textContent='コピーしました'}catch{$('copied').textContent='コピーできませんでした'}};
-example();form();table();calc();stamp();$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;kinds()}};$('kinds').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)};self.setThumbs=o=>{Object.assign(TH,o);kinds()};self.K3={KIND,cur:()=>st.kind};{new IntersectionObserver(([e])=>$('bar').classList.toggle('off',e.isIntersecting)).observe($('axis'))}
+example();form();table();calc();stamp();$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;kinds()}};$('kinds').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)};self.K3={KIND,cur:()=>st.kind};{new IntersectionObserver(([e])=>$('bar').classList.toggle('off',e.isIntersecting)).observe($('axis'))}
 self.__t={PRE,get C(){return C},par};
 }</script>
 <script type="module">
@@ -384,15 +384,11 @@ try{
  S.add(new THREE.HemisphereLight(0xffffff,0x778088,.7));const d=new THREE.DirectionalLight(0xffffff,1.8);d.position.set(3,5,4);S.add(d);
  const K=self.K3.KIND,M={},obj=k=>M[k]||=L.build({t:k,p:{mat:K[k].m}});let cur=null,ry=.7,rx=.12,drag=null,seen=true,auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
  const put=k=>{if(cur)S.remove(cur);cur=obj(k);S.add(cur)},look=z=>{cam.position.set(0,z*.42,z);cam.lookAt(0,0,0)};
- // 一覧の小さな絵を同じ模型から作る
- R.setPixelRatio(1);R.setSize(252,180,false);cam.aspect=1.4;look(4.7);cam.updateProjectionMatrix();const T={};
- for(const k in K){put(k);cur.rotation.set(.1,.7,0);R.render(S,cam);T[k]=cv.toDataURL('image/png')}
- self.setThumbs(T);
  const size=()=>{const w=cv.parentNode.clientWidth,h=cv.parentNode.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=w/h;look(4.6);cam.updateProjectionMatrix();draw()};
  const draw=()=>{if(!cur)return;cur.rotation.set(rx,ry,0);R.render(S,cam)};
- self.show3d=k=>{put(k);draw()};put(self.K3.cur());document.getElementById('kd').textContent='なぞると回ります';
+ self.show3d=k=>{put(k);draw()};cv.hidden=false;document.getElementById('still').hidden=true;put(self.K3.cur());document.getElementById('kd').textContent='なぞると回ります';
  cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];auto=false;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.011;rx=Math.max(-.7,Math.min(1.2,rx+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()};cv.onpointerup=cv.onpointercancel=()=>drag=null;
  let run=false,last=0;const tick=t=>{if(!seen||!auto){run=false;return}requestAnimationFrame(tick);if(t-last<33)return;ry+=Math.min(t-last,60)*.0004;last=t;draw()},go=()=>{if(!run&&seen&&auto){run=true;requestAnimationFrame(tick)}};
  new IntersectionObserver(([e])=>{seen=e.isIntersecting;go()}).observe(cv);new ResizeObserver(size).observe(cv.parentNode);size();
-}catch(e){console.warn('3D表示なし',e);document.getElementById('view').hidden=true}
+}catch(e){console.warn('3D表示なし（静止画で表示）',e);document.getElementById('cv').hidden=true;document.getElementById('still').hidden=false}
 </script></body></html>
