@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>使い方｜部品加工価格 乖離チェック</title>
+<meta name="claude:search" content="部品加工価格 乖離チェックの取扱説明書。画面写真に沿って、部品の選び方、見積の入れ方、判定の読み方、使えない場面を説明する。">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14191d);--ink:light-dark(#18212a,#e8edf1);--mut:light-dark(#586570,#9aa8b2);--line:light-dark(#dde3e7,#2d363d);--sf:light-dark(#f2f5f7,#1e262c);--st:light-dark(#2f6385,#7fb4d4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-feature-settings:"palt"}
+header{background:#16202a;color:#f1f5f7;padding:12px max(16px,calc((100vw - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:2}header b{font-size:16px;line-height:1.3}header a{color:#16202a;background:#f1f5f7;text-decoration:none;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+main{max-width:1080px;margin:0 auto;padding:34px 16px 80px}h1{font-size:clamp(26px,4vw,36px);line-height:1.3;margin:0 0 12px}h2{font-size:22px;line-height:1.4;margin:56px 0 14px;padding-top:18px;border-top:2px solid var(--ink)}h3{font-size:17px;margin:0 0 6px}p{margin:0 0 12px;max-width:44em}
+img{max-width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px}
+.two{display:grid;gap:28px;align-items:start;margin:28px 0}@media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}.two img{margin:0 auto;max-height:640px;width:auto}
+ul{padding-left:1.2em;margin:0 0 12px;max-width:44em}li+li{margin-top:5px}.mut{color:var(--mut)}
+dl{margin:0}.v{display:grid;gap:2px 24px;padding:14px 0;border-top:1px solid var(--line)}@media(min-width:720px){.v{grid-template-columns:15em 1fr}}.v dt{font-weight:700}.v dt::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:9px}.v dd{margin:0}
+.box{background:var(--sf);border-radius:12px;padding:18px 20px;margin:20px 0}.box p:last-child,.box ul:last-child{margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}th{width:11em;font-weight:600}
+</style></head><body>
+<header><b>部品加工価格 乖離チェック　使い方</b><a href="./index.html">ツールを開く</a></header>
+<main>
+<h1>見積が、推定の幅からどれくらい離れているかを確かめる</h1>
+<p>部品の条件と見積単価を入力すると、公開情報から積み上げた推定の幅と比べ、離れ具合と、見積元に確認するとよい点を表示します。最短で入力するのは、部品の種類、寸法、重量、材質、数量、単価です。</p>
+<div class="box"><h3>最初に知っておいていただきたいこと</h3><ul>
+<li><b>試作段階です。</b>実際の見積による校正をしておらず、計算に使う数値の多くは仮の値です。発注や価格交渉の根拠には使わないでください。</li>
+<li><b>大きな離れを見つける道具です。</b>2〜3割の高い・安いは判定できません。</li>
+<li><b>入力した内容は送信されません。</b>計算はお使いのブラウザの中だけで行い、保存もしないため、画面を閉じると消えます。</li>
+<li><b>社内の規程が優先です。</b>見積や図面の情報を外部サイトの画面に入力してよいかは、お勤め先の規程に従ってください。部番、社名、図面番号を入力する欄はありません。</li></ul></div>
+<img src="img/all.webp" alt="画面全体。左に部品の種類、中央に入力欄、右に判定結果が並ぶ" width="2160" height="1350">
+<p class="mut" style="margin-top:10px">左で部品を選び、中央に条件を入れると、右の結果がすぐに変わります。スマートフォンでは結果が一番上に出ます。</p>
+
+<h2>入力のしかた</h2>
+<div class="two"><div><h3>部品の種類を選ぶ</h3><p>「角物・丸物・板物」を切り替え、近い形を選びます。模型はなぞると回ります。角物は、続けて削り方も選びます。迷ったときは、削る量が多いほう（深いポケット、薄肉リブ）と少ないほうの両方を試し、差を確かめてください。</p><p>選ぶと、例の寸法と重量が入ります。「例の値」の表示が出ている間は、実際の部品の値ではありません。</p><p>スプラインの歯とディスクの溝の加工費は含みません。ブレード、静翼、インペラ、歯車は準備中です。</p></div><img src="img/part.webp" alt="部品の種類の選択欄"></div>
+<div class="two"><div><h3>見積の価格を入れる</h3><p>数量と単価を入力し、単価に何が含まれているかを選びます。ここが実際と違うと、結果が大きくずれます。</p><ul><li>初回費（プログラム、治具、FAI）が別の行になっている場合は「別建て」を選び、金額を入力します。</li><li>リピート品で初回費がかからない場合は「発生しない」を選びます。</li><li>分からない項目は「不明」にします。両方の場合を計算し、結論が分かれるときは「判断不可」と表示します。</li></ul></div><img src="img/price.webp" alt="見積の価格の入力欄"></div>
+<div class="two"><div><h3>寸法と材質を入れる</h3><p>寸法は図面の外形、重量は部品表の完成重量です。重量と寸法が合わないときは、入力欄の下に注意が出ます。</p></div><img src="img/dim.webp" alt="寸法と材質の入力欄"></div>
+<div class="two"><div><h3>素材の条件を入れる</h3><p>素材は金額のばらつきが大きいため、分かる範囲で入力すると推定の幅が狭まります。</p><ul><li><b>見積元が手配：</b>kg単価か、見積の材料費（円/個）のどちらかが分かれば入力します。</li><li><b>無償支給：</b>素材費は計算から外し、受入や保管の費用だけを加えます。</li><li><b>有償支給：</b>支給価格を入力します。単価に支給価格が含まれている前提で計算します。</li><li><b>素材の寸法：</b>削る前の大きさです。空欄なら、仮の取り代で計算します。</li></ul></div><img src="img/mat.webp" alt="素材の入力欄。素材のうち製品になる割合が棒で示される"></div>
+<div class="two"><div><h3>要求水準と特殊工程を選ぶ</h3><p>公差、検査、書類、特殊工程を選びます。</p><p>熱処理を選ぶと「1バッチの処理数」の欄が出ます。1回の炉の料金を、同時に処理する個数で割って計算します。空欄なら、炉と部品の大きさから推定します。他の品と一緒に処理するか、専用で処理するかも選べます。</p></div><img src="img/req.webp" alt="要求水準と特殊工程の入力欄"></div>
+
+<h2>結果の読み方</h2>
+<div class="two"><div><h3>目盛りの見方</h3><p>明るい帯が推定の幅、斜線の帯が計算方法そのものの誤差を見込んだ範囲、赤い針が入力した見積の位置です。</p><p>その下の内訳は、推定した費用の構成です。見積の内訳と比べると、どこに差がありそうかの手がかりになります。</p></div><img src="img/res.webp" alt="判定結果。目盛りの上に見積の位置を示す赤い針がある"></div>
+<dl>
+<div class="v" style="--c:#4fae86"><dt>推定レンジ内</dt><dd>推定の幅に入っています。価格が適正だという意味ではありません。</dd></div>
+<div class="v" style="--c:#8b9aa5"><dt>逸脱メモ</dt><dd>推定の幅からは外れていますが、誤差の範囲内です。高い・安いの判定はしません。確認質問を参考にしてください。</dd></div>
+<div class="v" style="--c:#e8472b"><dt>レンジより上（要因確認）</dt><dd>誤差を見込んでも上に外れています。仕様、数量、単価に含まれる範囲の違いで説明できるかを確認します。</dd></div>
+<div class="v" style="--c:#e0a233"><dt>レンジより下（条件確認）</dt><dd>下に大きく外れています。含まれていない工程、材料、書類がないかを確認します。</dd></div>
+<div class="v" style="--c:#8b9aa5"><dt>判断不可</dt><dd>推定の幅が広すぎるか、条件が不明で結論が分かれます。表示された主因を確定すると、判定できることがあります。薄肉リブ、チタンやInconelの大きな部品では出やすくなります。</dd></div></dl>
+<div class="two"><div><h3>見積元に確認する</h3><p>確認質問は、推定の幅を広げている要因から自動で選んでいます。「結果を文章でコピー」で、判定と質問をまとめて貼り付けられます。</p><p>PCでは、右上の「印刷」でA4の1枚にまとめて印刷できます。PDFとして保存することもできます。</p></div><img src="img/q.webp" alt="見積元への確認質問の一覧"></div>
+
+<h2>さらに詳しく比べる</h2>
+<table><tr><th>数量刻みの見積</th><td>数量を変えた単価が2点以上あれば、固定費と変動費に分けて推定と比べます。数量による差の理由を確かめるときに使います。</td></tr>
+<tr><th>見積の内訳</th><td>設備と作業者のレートが分かれている見積も、1本にまとまっている見積も、同じ形の加工費総額に直します。時間だけが分かる場合は、時間あたりの額の幅を示します。</td></tr>
+<tr><th>係数表</th><td>推定に使う数値と出典、信頼度（A〜D）、有効期限です。編集するとすぐに再計算します。編集内容はお使いのブラウザにだけ残り、「初期値に戻す」で戻せます。</td></tr></table>
+
+<h2>うまくいかないとき</h2>
+<table><tr><th>判断不可になる</th><td>素材のkg単価と素材寸法、価格定義の「不明」を先に埋めてください。それでも幅が広い部品は、現在の係数では判定できません。</td></tr>
+<tr><th>充填率の注意が出る</th><td>重量、寸法、削り方のどれかが合っていません。単位（mm、kg）も確かめてください。</td></tr>
+<tr><th>3D模型が出ない</th><td>お使いのPCで3D表示が無効になっています。計算には影響しません。</td></tr>
+<tr><th>画面が崩れる</th><td>EdgeまたはChromeの最新版でお使いください。</td></tr>
+<tr><th>入力が消えた</th><td>保存しない仕様です。残したい場合は、印刷するか、結果をコピーしてください。</td></tr></table>
+<h2>対象外</h2><p>鋳造素材、専用の成形型、複合材、組立、試験費、輸送費は計算に含みません。このツールは、メーカーの原価や適正価格、見積元の評価を示すものではありません。</p>
+</main></body></html>
