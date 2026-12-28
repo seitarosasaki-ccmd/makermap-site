@@ -108,12 +108,12 @@ details.card{padding-block:0}summary{cursor:pointer;list-style:none;padding:16px
 <h3>幅が広すぎる場合</h3><p>斜線の上端÷下端が2.5を超えると、極端な外れだけを弱い判定で示し、中間は「判断不可」とします。4（マージン1.6以上の類型は5）を超えると「判断不可」です。見積が材料費の下限を割る場合と、中心値から5倍以上離れる場合は、幅によらず示します。</p>
 <h3>航空宇宙の固定費</h3><p>認証維持はチャージの割増、FAIは部番ごと、材料証明・トレーサビリティはロットごと（無償支給では素材費の代わりに受入・保管・残材管理の費用を加算）、検査は特性数×検査比率、特殊工程はロット最低料金と数量積算の大きい方です。熱処理の数量積算は、バッチ料金÷1バッチの処理数で求めます。</p>
 <h3>対象外</h3><p>鋳造素材、専用成形型、複合材、組立、試験費、輸送費は含みません。溶接組立は、桁違いと条件の見落としを拾う目的に限られます。差の多くは仕様・数量・価格定義の違いで生じ、見積元の評価を意味しません。</p></div></div></div></details>
-<div class="foot"><p>入力値は送信も保存もされません。読み込み後は通信を切っても計算できます。</p><p style="margin-top:6px">公開情報から積み上げた推定の幅との離れ具合を示すもので、メーカーの原価や適正価格、見積元の評価ではありません。部品の種類は、国内の各社がホームページに掲載している代表部品から選びました。3D模型は種類ごとの一般的な形で、特定の製品ではありません。</p><p id="stamp" style="margin-top:8px"></p><p id="cvn"></p><p id="hs" style="overflow-wrap:anywhere"></p></div>
+<div class="foot"><p>入力値は送信も保存もされません。読み込み後は通信を切っても計算できます。</p><p style="margin-top:6px">公開情報から積み上げた推定の幅との離れ具合を示すもので、メーカーの原価や適正価格、見積元の評価ではありません。部品の種類は、国内の各社がホームページに掲載している代表部品から選びました。3D模型は、加工品の公開写真を参考に作成した形状の例と、一般的な形です。推定額は、模型の元になった製品の価格を示すものではありません。</p><p id="stamp" style="margin-top:8px"></p><p id="cvn"></p><p id="hs" style="overflow-wrap:anywhere"></p></div>
 </div></main></div>
 <div id="bar" class="off"><b id="bv"></b><span id="br"></span></div><div id="toast" hidden role="status"><span></span><button id="undo">元に戻す</button></div><div id="rep"></div>
 <script id="core">
 // ===== 係数（v3〜v3.3 の本文に記載された値を優先） =====
-const APP='v0.9.0',CV='2026-12-28a',T='2026-12-28',X1='2027-03-31',X2='2027-06-30';
+const APP='v0.9.1',CV='2026-12-28a',T='2026-12-28',X1='2027-03-31',X2='2027-06-30';
 const U={boze:['Boze Metal 切削条件の比較（海外の加工会社）','https://cnc.bozemetal.com/blog/inconel-718-vs-titanium-machining-heat-resistant-superalloy-comparison/'],nis:['日進工具系 難削材用エンドミル 定価例（φ10 10,730円）','https://dskk.site/nissin_falcon_endmills'],pps:['新電力ネット 高圧の平均単価（賦課金・税抜21.84円に賦課金を加味）','https://pps-net.org/unit'],v3:['仕様 v3 本文の収集結果（個別出典は未接続）',''],v31:['仕様 v3.1 本文の収集結果（個別出典は未接続）',''],v33:['仕様 v3.3（試算に基づく初期値）',''],kanto:['関東精密 切削加工の費用相場','https://kanto-seimitsu.jp/blog/cutting-machining-cost-estimate-guide/'],nbk:['NBK 特殊チタン物性表','https://www.nbk1560.com/images/ja-JP/product/contents/tokusei_titan_enedzi_NBK/tokusei_titan_enedzi_NBK_1.pdf'],ti:['MWalloys チタン価格帯（海外・換算）','https://www.mwalloys.com/ja/inconel-vs-titanium-properties-price-and-how-to-choose/'],ni:['MWalloys Inconel 718価格帯（海外・換算）','https://www.mwalloys.com/inconel-718-price-what-drives-cost-and-how-to-buy-smart/'],al:['めっきと機械加工の技術ノート アルマイト','https://success5kaku.com/surface-treatment/alm/'],nad:['Focused on Machining 処理業者のロット料金（米国・換算）','https://focusedonmachining.squarespace.com/blog/dont-let-cost-get-in-the-way-of-selecting-the-right-plating-vendor']};
 const MAT={a7075:'A7075',a2024:'A2024',a6061:'A6061',ti64:'Ti-6Al-4V',in718:'Inconel 718',a286:'A286',s630:'SUS630',s304:'SUS304',s4340:'4340鋼'};
 const SH={
@@ -247,16 +247,16 @@ const TAB={box:'角物',round:'丸物',sheet:'板物'};
 // hp:1 は例の寸法がメーカーのホームページ掲載値
 const KIND={
 machined_plate:{n:'削り出し部品',t:'box',s:'shallow',e:{mat:'a7075',L:240,W:160,H:35},m:'al'},
-housing:{n:'ハウジング',t:'box',s:'deep',e:{mat:'a7075',L:160,W:120,H:60},m:'al'},
+housing:{n:'ハウジング',t:'box',s:'deep',e:{mat:'a7075',L:160,W:90,H:50},m:'al'},
 frame:{n:'フレーム',t:'box',s:'rib',e:{mat:'a7075',L:400,W:250,H:40},m:'al'},
 bracket:{n:'ブラケット',t:'box',s:'bracket',e:{mat:'a7075',L:120,W:80,H:60},m:'al'},
 fitting_part:{n:'金具',t:'box',s:'bracket',e:{mat:'ti64',L:120,W:60,H:50},m:'ti'},
 shaft:{n:'シャフト',t:'round',s:'shaft',e:{mat:'s630',L:475,W:36},hp:1,m:'steel'},
 spline_shaft:{n:'スプライン軸',t:'round',s:'shaft',e:{mat:'s4340',L:479,W:55},hp:1,m:'steel',x:'スプラインの歯の加工費は、係数がないため含みません。'},
 pin:{n:'ピン',t:'round',s:'shaft',e:{mat:'ti64',L:105,W:8},hp:2,m:'ti'},
-bushing:{n:'ブッシュ',t:'round',s:'ring',e:{mat:'s630',L:40,W:40,d:24},m:'steel'},
-disk:{n:'ディスク',t:'round',s:'ring',e:{mat:'ti64',L:40,W:300,d:80},m:'ti',x:'翼を植え込む溝の加工費は、係数がないため含みません。'},
-forged_ring:{n:'リング',t:'round',s:'ring',e:{mat:'in718',L:40,W:220,d:150,form:'bore'},m:'steel'},
+bushing:{n:'ブッシュ',t:'round',s:'ring',e:{mat:'s630',L:28,W:40,d:23},m:'steel'},
+disk:{n:'ディスク',t:'round',s:'ring',e:{mat:'ti64',L:27,W:300,d:145},m:'ti',x:'翼を植え込む溝の加工費は、係数がないため含みません。'},
+forged_ring:{n:'リング',t:'round',s:'ring',e:{mat:'in718',L:53,W:220,d:128,form:'bore'},m:'steel'},
 sheetmetal:{n:'板金部品',t:'sheet',s:'sheet',e:{mat:'a2024',w:.4,H:1.6,sub:'bend',nb:4,wl:0},m:'al'},
 duct:{n:'ダクト',t:'sheet',s:'sheet',e:{mat:'in718',w:1.5,H:1.2,sub:'weld',nb:4,wl:1.5},m:'ti'},
 tube:{n:'配管',t:'sheet',s:'sheet',e:{mat:'s304',w:.3,H:.9,sub:'pipe',nb:4,wl:.5},m:'steel',x:'管の曲げは、板曲げの係数で代用した目安です。'}};
@@ -272,7 +272,7 @@ async function stamp(){try{H0=H0||await sha(ser(toC(base())));hash=await sha(ser
 const vn=()=>CV+(ser(C)!==ser(toC(base()))?'（編集あり）':'');
 const par=()=>{const p={...st};for(const k of['w','L','W','H','d','Q','u','sep','q2','u2','q3','u3','nb','wl','nc','ir','tol','doc','c1','t1','c2','t2','bm','bs','bi','bn','mk','sL','sW','sH','sd','sw','tn','pu','yr'])p[k]=num(st[k]);return p};
 const fld=(k,n)=>`<label><span>${n}</span><input id="${k}" data-k="${k}" inputmode="decimal" value="${esc(st[k])}"></label>`,sel=(k,n,o)=>`<label><span>${n}</span><select id="${k}" data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${st[k]==v?' selected':''}>${t}</option>`).join('')}</select></label>`;
-const TH=Object.fromEntries(Object.keys(KIND).map(k=>[k,`img/k-${k}.webp`]));
+const TH=Object.fromEntries(Object.keys(KIND).map(k=>[k,`img/k-${k}.webp?v=091`]));
 function example(){const e=KIND[st.kind].e,sh=SH[st.shape];Object.assign(st,{d:'',H:'',form:'std',nb:'0',wl:'0',sL:'',sW:'',sH:'',sd:'',sw:'',mk:'',bm:''});for(const k in e)st[k]=String(e[k]);st.own=false;weigh()}
 // 例の重量は、削り方ごとの充填率の目安から概算する
 function weigh(){const sh=SH[st.shape],p={shape:st.shape,L:num(st.L),W:num(st.W),H:num(st.H)};if(st.own||!sh.f)return;const v=env(p)*Math.sqrt(sh.f[0]*sh.f[1])*C['m.'+st.mat+'.rho'].mid/1000;st.w=String(+v.toPrecision(2))}
@@ -414,7 +414,7 @@ self.__t={PRE,get C(){return C},par};
 <script type="module">
 // 3D模型。読み込めない環境では文字だけで選べる
 try{
- const THREE=await import('three'),BGU=await import('./BufferGeometryUtils.js'),{makeLib}=await import('./parts3d.js');
+ const THREE=await import('three'),BGU=await import('./BufferGeometryUtils.js'),{makeLib}=await import('./parts3d.js?v=091');
  const L=makeLib(THREE,BGU),cv=document.getElementById('cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}),S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50);
  // 映り込み用の簡単な環境（外部ファイル不要）
  const E=new THREE.Scene();E.background=new THREE.Color(0x8e979d);for(const[x,y,z,w,h,c]of[[0,5,0,7,7,0xffffff],[-5,1,2,4,6,0xffffff],[5,0,-3,3,6,0xdfe8ee]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(2.4),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);E.add(m)}
