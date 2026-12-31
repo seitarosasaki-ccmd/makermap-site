@@ -1417,8 +1417,8 @@ const _sb=window.supabase?supabase.createClient(_SB_URL,_SB_KEY):null;
     .pw-trial:hover{border-color:var(--accent);color:var(--accent)}
     .dd-peek{position:relative}
     .dd-cta{display:none}
-    .is-trial .dd-peek{max-height:var(--ddmax,96px);overflow:hidden;border-radius:5px}
-    .is-trial .dd-peek .dd-peek-body{-webkit-mask-image:linear-gradient(180deg,#000 32%,transparent);mask-image:linear-gradient(180deg,#000 32%,transparent)}
+    .is-trial .dd-peek{max-height:var(--ddmax,96px);overflow:hidden;border-radius:5px;margin-bottom:10px;min-height:42px}
+    .is-trial .dd-peek .dd-peek-body{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 46px),transparent calc(100% - 34px));mask-image:linear-gradient(180deg,#000 calc(100% - 46px),transparent calc(100% - 34px));max-height:var(--ddmax,96px);overflow:hidden}
     .is-trial .dd-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;position:absolute;left:0;right:0;bottom:0;padding:7px 9px;background:linear-gradient(180deg,rgba(15,22,40,0),rgba(15,22,40,.97) 62%)}
     .dd-cta-t{font-size:10px;color:var(--text);font-weight:700}
     .dd-cta-s{color:var(--muted);font-weight:400;font-size:9px}
@@ -3003,6 +3003,19 @@ function drawerGoBack(){
   openDrawer(prevIdx);
 }
 
+/* PRODUCTS_BEGIN 製品・加工実例の欄 */
+function pdMount(c){
+  var slot=document.getElementById('pd-slot');if(!slot)return;
+  if(!document.getElementById('pd-map')){ /* 3D表示部品の読込先 */
+    var im=document.createElement('script');im.type='importmap';im.id='pd-map';
+    im.textContent=JSON.stringify({imports:{three:'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js','three/addons/':'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/'}});
+    document.head.appendChild(im);
+  }
+  import('./products3d/products.mjs').then(function(m){
+    return m.mount(slot,function(){return Promise.resolve(typeof _oinMapReady!=='undefined'?_oinMapReady:0).then(function(){return _sbMid(c.oin);});});
+  }).catch(function(e){console.warn('[製品欄] 読み込めませんでした',e);});
+}
+/* PRODUCTS_END */
 function openDrawer(origIdx){
   const c=companies[origIdx];
   if(!c) return;
@@ -3554,6 +3567,7 @@ function renderDrawer(c){
     ${buildOrderSection(c)}
     ${(function(){var _ct=(''+certEviBlock+urlBadge+epBadge);return isUnlocked?_ct:!c.hc?'':ddLock('<div class="info-row">公式サイト・設備ページ・認証の詳細</div>','連絡先・認証詳細','HP/設備URL・認証番号/機関',74);})()}
     <div class="divider"></div>`;
+  html += '<div id="pd-slot"></div>'; /* PRODUCTS_SLOT */
   // 設備セクションv2（お試し時はチラ見せロック）
   var _eqv2 = buildEquipV2(c);
   html += isUnlocked ? _eqv2 : ddLock(_equipTeaser(c),'保有設備（機種別）','型番・台数・対応寸法・出典',112);
@@ -3567,6 +3581,7 @@ function renderDrawer(c){
   // （旧 SCHEDULED DATA 生ログ表示は buildEquipV2 の機種テーブル＋表面処理＋出典に統合済みのため廃止）
 
   body.innerHTML=html;
+  pdMount(c);
 
   // サイズ入力後に判定するイベントバインド
   // NOTE: dr-ix/iy/iz は oninput 属性で既にバインド済み。addEventListener追加は2重実行のため削除。
